@@ -11,7 +11,7 @@ Only use an account and content you control. The local scheduler does not use it
 python3 app.py --live your_handle
 ```
 
-5. Paste the token at the hidden terminal prompt. The computer must be online. The app checks the username via Meta before asking you to type it again. **Confirming resumes existing due posts for that account.** An existing queue is stored by account ID, even after a username change. To start with an empty queue, add `--data ./fresh-local-queue` and choose a new private directory outside the repository.
+5. Paste the token at the hidden terminal prompt. The computer must be online. The app checks the username via Meta before asking you to type it again. **Confirming resumes existing due posts for that account.** An existing queue is stored by account ID, even after a username change. To start with an empty queue, add `--data ~/fresh-local-queue` and choose a new private directory outside the repository.
 6. Verify the orange **Live publishing** indicator and the account name. Schedule one harmless test post several minutes ahead. Confirm the account, text, date, and local time. Verify it on Threads. This is a real public action subject to your profile settings. Removing local history does not remove a post on Threads.
 
 ## Operating the queue

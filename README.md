@@ -1,18 +1,26 @@
-# Threads Scheduler by itreds
+<h1 align="center">Threads Scheduler by itreds</h1>
 
-**Write a week of Threads posts. Schedule them from your own computer.**
+<p align="center">Write posts for Threads, pick a time and see your whole month at a glance.<br>
+Run it on your computer with Python. No extra packages or itreds account required.</p>
 
-A local calendar and publishing queue for one Threads account. No package installation, database server or itreds account required. Try the planner before connecting anything.
+<p align="center">
+  <a href="https://github.com/grosky/threads-scheduler/releases/download/v0.1.0-preview.1/Threads-Scheduler.html"><strong>Download offline demo</strong></a> &nbsp; · &nbsp;
+  <a href="#run-the-scheduler">Run locally</a> &nbsp; · &nbsp;
+  <a href="https://itreds.com/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threads_scheduler_header"><strong>Try hosted itreds ↗</strong></a>
+</p>
 
-[**Open the demo**](#try-it-in-30-seconds) · [**Use hosted itreds ↗**](https://itreds.com/?utm_source=github&utm_medium=readme&utm_campaign=threads_scheduler_header) · [Live setup](docs/connect.md) · [Five workflows](docs/workflows.md)
+![A post moves from the editor into Thursday’s slot on the monthly calendar in a staged demo](docs/demo.gif)
 
-![A text post is written, scheduled for tomorrow, and highlighted in the monthly calendar in a staged demo](docs/demo.gif)
+**Want to schedule while your laptop is closed?** [Hosted itreds](https://itreds.com/?utm_source=github&utm_medium=readme&utm_campaign=threads_scheduler_hosted) runs the queue for you. The hosted interface is primarily in Russian.
 
 ## Try it in 30 seconds
 
-Download the ZIP from **Code → Download ZIP** and extract it. Open **web/index.html** directly in a modern browser. Write a post, choose **In an hour**, and press **Schedule**. The preview runs in memory and resets when you reload. No login or network connection is required.
+Open the [single-file demo](https://github.com/grosky/threads-scheduler/releases/download/v0.1.0-preview.1/Threads-Scheduler.html) in your browser. Type a post, choose **Tomorrow 9 AM** and click **Schedule**. Select the highlighted date to edit the post or move it back to drafts. The demo uses sample data, resets on reload and never publishes.
 
-For a **persistent simulation**, open a terminal in the extracted folder and run with Python 3.12 or newer.
+## Run the scheduler
+
+1. [Download the project ZIP](https://github.com/grosky/threads-scheduler/archive/refs/heads/main.zip) and extract it. You can also open `web/index.html` directly for the offline demo.
+2. Open a terminal in the extracted folder. With Python 3.12 or newer, start a persistent local simulation.
 
 ```sh
 python3 app.py
@@ -57,4 +65,8 @@ Run `python3 -m unittest discover -s tests -v` from the project folder. Tests us
 
 Read [Security](SECURITY.md) before using live mode and [Contributing](CONTRIBUTING.md) before opening a change. Independent project by [itreds](https://itreds.com/?utm_source=github&utm_medium=readme&utm_campaign=threads_scheduler_footer). No affiliation with or endorsement by Meta.
 
-The itreds name and logo identify this project. The bundled fonts are [Inter](web/fonts/inter.txt) and [Manrope](web/fonts/manrope.txt), each distributed under the SIL Open Font License.
+## License
+
+The scheduler is available under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). Copyright © itreds contributors. Distributed without warranty.
+
+The itreds name and logo identify this project. A fork should make clear who maintains it. The bundled fonts are [Inter](web/fonts/inter.txt) and [Manrope](web/fonts/manrope.txt), each distributed under the SIL Open Font License.
