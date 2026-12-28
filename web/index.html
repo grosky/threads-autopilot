@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Threads Scheduler · itreds</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="ui.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><span class="mark">✳</span> itreds <small>/</small>
+          <span>Threads Scheduler</span></strong
+        >
+        <a
+          id="cloud"
+          href="https://itreds.com/?utm_source=github&amp;utm_medium=app&amp;utm_campaign=threads_scheduler_app"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Explore itreds ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <div class="row heading">
+        <div>
+          <div class="eyebrow" id="account">LOCAL STUDIO</div>
+          <h1>Publishing desk</h1>
+        </div>
+        <div id="mode">Connecting…</div>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="layout">
+        <section class="composer card">
+          <div class="row">
+            <h2 id="editor">New post</h2>
+            <button class="plain" id="clear">Clear</button>
+          </div>
+          <div class="write">
+            <div class="by">
+              <b class="avatar">✳</b><b id="by">Your profile</b>
+            </div>
+            <textarea
+              id="body"
+              aria-label="Post text"
+              placeholder="What’s on your mind?"
+              rows="6"
+            ></textarea>
+            <div id="count">0 / 500</div>
+          </div>
+          <div class="row">
+            <label for="due">Publish time</label><small id="zone"></small>
+          </div>
+          <input type="datetime-local" id="due" />
+          <div id="quick">
+            <button data-hour="1">In an hour</button
+            ><button data-hour="tomorrow">Tomorrow 9 AM</button>
+          </div>
+          <div class="buttons">
+            <button id="draft">Save draft</button
+            ><button id="add" class="primary">Schedule ↗</button>
+          </div>
+          <p id="hint">Keep the scheduler running and your computer awake.</p>
+        </section>
+        <section class="right">
+          <div class="card week">
+            <div class="row">
+              <h2 id="month">Week</h2>
+              <div class="controls">
+                <button id="prev" aria-label="Previous week">‹</button
+                ><button id="today">Today</button
+                ><button id="next" aria-label="Next week">›</button>
+              </div>
+            </div>
+            <div id="days"></div>
+          </div>
+          <div class="tabs">
+            <div id="filters">
+              <button data-tab="queue">Queue</button
+              ><button data-tab="draft">Drafts</button
+              ><button data-tab="history">History</button>
+            </div>
+            <button id="import">Import drafts</button
+            ><input
+              id="file"
+              type="file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+          <div id="items"></div>
+        </section>
+      </div>
+      <footer>
+        <span id="storage">Local queue</span
+        ><span>Independent tool · Not affiliated with Meta</span>
+      </footer>
+    </main>
+  </body>
+</html>
