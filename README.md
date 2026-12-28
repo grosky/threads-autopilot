@@ -6,7 +6,7 @@ A local calendar and publishing queue for one Threads account. No package instal
 
 [**Open the demo**](#try-it-in-30-seconds) · [**Use hosted itreds ↗**](https://itreds.com/?utm_source=github&utm_medium=readme&utm_campaign=threads_scheduler_header) · [Live setup](docs/connect.md) · [Five workflows](docs/workflows.md)
 
-![A text post is written, scheduled for tomorrow, and added to the queue in simulation mode](docs/demo.gif)
+![A text post is written, scheduled for tomorrow, and highlighted in the monthly calendar in a staged demo](docs/demo.gif)
 
 ## Try it in 30 seconds
 
@@ -56,3 +56,5 @@ The first version handles single text posts up to 500 characters. It does not pu
 Run `python3 -m unittest discover -s tests -v` from the project folder. Tests use temporary databases and simulated Meta responses. No API credentials are required.
 
 Read [Security](SECURITY.md) before using live mode and [Contributing](CONTRIBUTING.md) before opening a change. Independent project by [itreds](https://itreds.com/?utm_source=github&utm_medium=readme&utm_campaign=threads_scheduler_footer). No affiliation with or endorsement by Meta.
+
+The itreds name and logo identify this project. The bundled fonts are [Inter](web/fonts/inter.txt) and [Manrope](web/fonts/manrope.txt), each distributed under the SIL Open Font License.

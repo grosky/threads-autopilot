@@ -16,6 +16,8 @@ from scheduler import Invalid, ProviderError, Queue, Threads
 
 WEB = Path(__file__).resolve().parent / "web"
 ASSETS = {"/": ("index.html", "text/html"), "/ui.js": ("ui.js", "text/javascript"),
+          "/fonts/inter.woff2": ("fonts/inter.woff2", "font/woff2"),
+          "/fonts/manrope.woff2": ("fonts/manrope.woff2", "font/woff2"),
           "/style.css": ("style.css", "text/css")}
 
 

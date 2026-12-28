@@ -8,95 +8,151 @@
     <script defer src="ui.js"></script>
   </head>
   <body>
-    <header>
-      <nav>
-        <strong
-          ><span class="mark">✳</span> itreds <small>/</small>
-          <span>Threads Scheduler</span></strong
-        >
+    <main>
+      <header>
         <a
           id="cloud"
           href="https://itreds.com/?utm_source=github&amp;utm_medium=app&amp;utm_campaign=threads_scheduler_app"
           target="_blank"
           rel="noopener noreferrer"
-          >Explore itreds ↗</a
+          aria-label="Explore itreds"
         >
-      </nav>
-    </header>
-    <main>
-      <div class="row heading">
-        <div>
-          <div class="eyebrow" id="account">LOCAL STUDIO</div>
-          <h1>Publishing desk</h1>
-        </div>
+          <svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="137.5 105 400 400"
+            fill="none"
+          >
+            <defs>
+              <linearGradient
+                id="s"
+                x1="448"
+                y1="125"
+                x2="448"
+                y2="255"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stop-color="#5AA9FF" />
+                <stop offset="1" stop-color="#A855F7" />
+              </linearGradient>
+            </defs>
+
+            <g transform="translate(0,640) scale(0.1,-0.1)">
+              <path
+                fill="#FFFFFF"
+                fill-rule="evenodd"
+                d="M3224 4693 c366 -68 640 -266 780 -564 83 -175 112 -338 104 -573 l-6 -141 47 -32 c70 -49 194 -176 246 -254 113 -168 164 -335 172 -559 6 -171 -9 -279 -62 -438 -60 -179 -154 -345 -287 -509 l-59 -73 -320 0 c-175 0 -319 2 -319 4 0 2 42 35 93 74 248 189 430 445 488 688 42 176 20 374 -56 509 -54 98 -56 98 -100 -8 -214 -515 -639 -892 -1113 -986 -306 -61 -599 -19 -804 116 -167 110 -265 243 -323 443 -16 52 -20 95 -19 215 1 133 4 160 27 238 126 414 499 727 986 828 270 56 588 47 869 -25 l92 -23 0 42 c0 152 -66 312 -175 420 -305 305 -896 235 -1197 -141 l-50 -63 -172 116 c-94 64 -175 120 -180 124 -14 12 96 149 188 235 307 286 743 414 1150 337z M2925 3250 c-325 -35 -567 -160 -699 -360 -63 -95 -87 -168 -88 -265 -1 -187 103 -310 305 -362 82 -21 253 -13 357 17 343 97 622 391 769 812 l30 86 -77 21 c-175 47 -433 69 -597 51z"
+              />
+            </g>
+            <path
+              d="M448 125.4 C454.7 171.6 464.5 182.5 506 190 C464.5 197.5 454.7 208.4 448 254.6 C441.3 208.4 431.5 197.5 390 190 C431.5 182.5 441.3 171.6 448 125.4 Z"
+              fill="url(#s)"
+            />
+          </svg>
+          <span>itreds</span></a
+        >
+        <nav>
+          <button data-tab="compose" class="active">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6"
+              />
+              <path d="m10 11 8.5-8.5a2.1 2.1 0 0 1 3 3L13 14l-4 1Z" /></svg
+            >Compose
+          </button>
+          <button data-tab="queue">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="3" />
+              <path
+                d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"
+              /></svg
+            >Calendar
+          </button>
+          <button data-tab="draft">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6m-6 4h4"
+              /></svg
+            >Drafts
+          </button>
+          <button data-tab="history">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 4v5h5M3 9a9 9 0 1 1 0 6m9-8v5l3 2" /></svg
+            >History
+          </button>
+        </nav>
         <div id="mode">Connecting…</div>
-      </div>
+      </header>
       <p id="status" role="status"></p>
-      <div class="layout">
-        <section class="composer card">
-          <div class="row">
-            <h2 id="editor">New post</h2>
-            <button class="plain" id="clear">Clear</button>
-          </div>
+      <section class="composer">
+        <div class="copy">
+          <h1 id="editor">What are we writing today?</h1>
           <div class="write">
-            <div class="by">
-              <b class="avatar">✳</b><b id="by">Your profile</b>
+            <b class="avatar">A</b>
+            <div class="row">
+              <b id="by">Your profile</b><span id="count">0 / 500</span>
             </div>
             <textarea
               id="body"
               aria-label="Post text"
-              placeholder="What’s on your mind?"
-              rows="6"
+              placeholder="Start a thread…"
+              rows="4"
             ></textarea>
-            <div id="count">0 / 500</div>
           </div>
-          <div class="row">
-            <label for="due">Publish time</label><small id="zone"></small>
-          </div>
-          <input type="datetime-local" id="due" />
-          <div id="quick">
-            <button data-hour="1">In an hour</button
-            ><button data-hour="tomorrow">Tomorrow 9 AM</button>
-          </div>
-          <div class="buttons">
-            <button id="draft">Save draft</button
-            ><button id="add" class="primary">Schedule ↗</button>
-          </div>
-          <p id="hint">Keep the scheduler running and your computer awake.</p>
-        </section>
-        <section class="right">
-          <div class="card week">
-            <div class="row">
-              <h2 id="month">Week</h2>
-              <div class="controls">
-                <button id="prev" aria-label="Previous week">‹</button
-                ><button id="today">Today</button
-                ><button id="next" aria-label="Next week">›</button>
-              </div>
+          <div class="tools">
+            <label class="date"
+              ><svg viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="3" />
+                <path d="M7 3v4m10-4v4M3 10h18" /></svg
+              ><input aria-label="Publish time" type="datetime-local" id="due"
+            /></label>
+            <div id="quick">
+              <button data-hour="1">In an hour</button
+              ><button data-hour="tomorrow">Tomorrow 9 AM</button>
             </div>
-            <div id="days"></div>
           </div>
-          <div class="tabs">
-            <div id="filters">
-              <button data-tab="queue">Queue</button
-              ><button data-tab="draft">Drafts</button
-              ><button data-tab="history">History</button>
-            </div>
-            <button id="import">Import drafts</button
-            ><input
-              id="file"
-              type="file"
-              accept=".json,application/json"
-              hidden
-            />
+          <div class="actions">
+            <button
+              class="plain"
+              id="clear"
+              title="Clear text and time"
+              aria-label="Clear text and time"
+            >
+              <svg viewBox="0 0 24 24">
+                <path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 5v5m4-5v5" />
+              </svg>
+            </button>
+            <small id="zone"></small>
+            <button id="draft">Save draft</button>
+            <button id="add" class="primary">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M11 21H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4M7 3v4m10-4v4M3 10h18m-7 8h8m-4-4v8"
+                /></svg
+              >Schedule
+            </button>
           </div>
-          <div id="items"></div>
-        </section>
-      </div>
-      <footer>
-        <span id="storage">Local queue</span
-        ><span>Independent tool · Not affiliated with Meta</span>
-      </footer>
+        </div>
+      </section>
+      <section class="library" hidden>
+        <div class="row toolbar">
+          <h2 id="month">Calendar</h2>
+          <div class="controls">
+            <button id="prev" aria-label="Previous month">‹</button
+            ><button id="today">Today</button
+            ><button id="next" aria-label="Next month">›</button>
+          </div>
+          <button id="import">Import drafts</button>
+          <input id="file" type="file" accept=".json,application/json" hidden />
+        </div>
+        <div id="days"></div>
+        <div class="row summary">
+          <h3 id="listing">Queue</h3>
+          <button id="all">All dates</button>
+        </div>
+        <div id="items"></div>
+      </section>
+      <footer><span id="storage"></span><span id="hint"></span></footer>
     </main>
   </body>
 </html>

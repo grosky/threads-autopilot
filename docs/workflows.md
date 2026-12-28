@@ -1,6 +1,6 @@
 # Five ways to fill the queue
 
-Imports create drafts. No import starts a live schedule. Use **Import drafts** in the top right of the queue, then open the Drafts tab. A file holds 1–50 plain strings, up to 500 characters each, encoded as UTF-8. Keep files under 120 KB. Importing twice creates two copies.
+Imports create drafts. No import starts a live schedule. Open **Drafts** and select **Import drafts**. A file holds 1–50 plain strings, up to 500 characters each, encoded as UTF-8. Keep files under 120 KB. Importing twice creates two copies.
 
 ## 1 · Plan a week from notes
 

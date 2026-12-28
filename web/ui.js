@@ -1,6 +1,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const preview = location.protocol === "file:";
+document.body.classList.toggle("preview", preview);
 let key = "";
 if (!preview) {
   key = location.hash.slice(1) || sessionStorage.getItem("desk") || "";
@@ -28,25 +29,71 @@ const label = {
 };
 let state,
   edit = null,
-  tab = "queue",
+  tab = "compose",
   offset = 0,
   selected = null,
   busy = false,
   seq = 0,
   last = "";
 let previewId = 0;
-const scratch = [
-  "I stopped planning posts in 12 different tabs. Here’s the small change that made writing fun again.",
-  "What would you build if you had one uninterrupted afternoon?",
-  "A first draft only needs to exist. Editing comes later.",
-].map((text, i) => ({
-  id: ++previewId,
-  revision: 1,
-  text,
-  due: i === 2 ? null : now() + 3600 + i * 86400,
-  state: i === 2 ? "draft" : "scheduled",
-}));
-
+const scratch = [];
+if (preview) {
+  const ideas = [
+    "Before the renovation, the kitchen had one outlet.",
+    "Floor plan for a 32 m² apartment.",
+    "",
+    "A window seat with room for six blankets.",
+    "Warm white or cool white? Here’s the same wall in both.",
+    "",
+    "The budget for our first renovation.",
+    "Entryway storage in just 45 cm.",
+    "Two desks and one window.",
+    "",
+    "",
+    "The sofa doubles as a guest bed.",
+    "A tiny balcony in winter.",
+    "",
+    "Bedroom curtains made from tablecloths.",
+    "Our dining table folds away after dinner.",
+    "A shelf above the doorway.",
+    "",
+    "Kitchen lighting at three different heights.",
+    "Plants that survived a north-facing window.",
+    "",
+    "A bathroom with no cabinets.",
+    "",
+    "Before and after the wall came down.",
+    "The biggest mistake in our first apartment.",
+    "",
+    "A weekend of repainting.",
+    "One month in our new place.",
+  ];
+  const base = new Date();
+  for (const [i, text] of ideas.entries()) {
+    if (!text) continue;
+    const d = new Date(
+      base.getFullYear(),
+      base.getMonth(),
+      i + 1,
+      [12, 17, 9, 18, 12, 11, 10][i % 7],
+      i % 7 === 2 || i % 7 === 4 ? 30 : 0,
+    );
+    scratch.push({
+      id: ++previewId,
+      revision: 1,
+      text,
+      due: +d / 1000,
+      state: "scheduled",
+    });
+  }
+  scratch.push({
+    id: ++previewId,
+    revision: 1,
+    text: "What would you change about your home if you had one weekend?",
+    due: null,
+    state: "draft",
+  });
+}
 function local(data) {
   const idx = scratch.findIndex((p) => p.id === data.id);
   if (data.action === "delete") scratch.splice(idx, 1);
@@ -67,7 +114,7 @@ function local(data) {
     if (row.state === "scheduled" && row.due <= now()) row.state = "simulated";
   return {
     live: false,
-    account: "studio.notes",
+    account: "anya.space",
     items: scratch,
     healthy: true,
   };
@@ -125,48 +172,67 @@ function button(title, fn, cls) {
   node.onclick = fn;
   return node;
 }
-function week() {
-  const start = new Date();
-  start.setHours(12, 0, 0, 0);
-  start.setDate(start.getDate() + offset * 7 - ((start.getDay() + 6) % 7));
-  const dates = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(d.getDate() + i);
-    return d;
-  });
-  $("month").textContent =
-    format(start, { month: "short", day: "numeric" }) +
-    " – " +
-    format(dates[6], { month: "short", day: "numeric" });
-  $("days").replaceChildren(
-    ...dates.map((d) => {
-      const k = dayKey(d),
-        today = k === dayKey(new Date());
-      const count = state.items.filter(
-        (p) =>
-          p.due &&
-          dayKey(new Date(p.due * 1000)) === k &&
-          ["scheduled", "sending", "review"].includes(p.state),
-      ).length;
-      const node = button(
-        format(d, { weekday: "short" }),
-        () => {
-          selected = selected === k ? null : k;
-          tab = "queue";
-          render();
-        },
-        [
-          today ? "today" : "",
-          count ? "filled" : "",
-          selected === k ? "selected" : "",
-        ].join(" "),
-      );
-      node.title = k + " · " + count + " in queue";
-      node.setAttribute("aria-pressed", String(k === selected));
-      node.append(make("b", d.getDate()), make("i", ""));
-      return node;
-    }),
+function calendar() {
+  const base = new Date();
+  const first = new Date(base.getFullYear(), base.getMonth() + offset, 1, 12);
+  const lead = (first.getDay() + 6) % 7;
+  const size = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const days = $("days");
+  $("month").textContent = format(first, { month: "long", year: "numeric" });
+  days.replaceChildren(
+    ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((t) =>
+      make("div", t, "weekday"),
+    ),
   );
+  const byDay = new Map();
+  for (const post of state.items) {
+    if (!post.due) continue;
+    const k = dayKey(new Date(post.due * 1000));
+    if (!byDay.has(k)) byDay.set(k, []);
+    byDay.get(k).push(post);
+  }
+  for (let i = 1 - lead; i <= Math.ceil((lead + size) / 7) * 7 - lead; i++) {
+    const d = new Date(first);
+    d.setDate(i);
+    if (i < 1 || i > size) {
+      days.append(make("span", "", "outside"));
+      continue;
+    }
+    const k = dayKey(d);
+    const rows = (byDay.get(k) || []).sort((a, b) => a.due - b.due);
+    const node = button(
+      "",
+      () => {
+        selected = selected === k ? null : k;
+        render();
+      },
+      "day" +
+        (k === dayKey(base) ? " today" : "") +
+        (selected === k ? " selected" : ""),
+    );
+    node.setAttribute("aria-label", k + " · " + rows.length + " posts");
+    node.setAttribute("aria-pressed", String(k === selected));
+    node.append(make("b", i));
+    if (rows.length) {
+      const entry = rows[0];
+      const block = make("span", "", "event " + entry.state);
+      const time = format(new Date(entry.due * 1000), {
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      block.append(
+        make(
+          "span",
+          time + (rows.length > 1 ? "  +" + (rows.length - 1) : ""),
+          "when",
+        ),
+        make("strong", entry.text),
+      );
+      node.append(block);
+    }
+    days.append(node);
+  }
 }
 function post(row) {
   const card = make("article", "", "card post"),
@@ -193,7 +259,11 @@ function post(row) {
         $("editor").textContent = "Edit post";
         $("body").value = row.text;
         count();
+        highlightQuick(null);
         $("due").value = row.due ? inputDate(new Date(row.due * 1000)) : "";
+        tab = "compose";
+        selected = null;
+        render();
         $("body").focus();
       }),
     );
@@ -229,13 +299,14 @@ function post(row) {
 }
 function render() {
   if (!state) return;
-  $("account").textContent = "THREADS  /  @" + state.account;
+  document.querySelector(".avatar").textContent =
+    Array.from(state.account)[0]?.toUpperCase() || "@";
   $("by").textContent = "@" + state.account;
   $("mode").className = state.live ? "live" : "";
   $("mode").textContent = state.live
-    ? "● Live publishing"
+    ? "Live publishing"
     : preview
-      ? "Interactive demo"
+      ? "Demo"
       : "Local simulation";
   $("storage").textContent = preview
     ? "Preview only · Changes disappear on reload"
@@ -246,9 +317,26 @@ function render() {
     : state.live
       ? "Keep this computer awake and the scheduler running."
       : "Demo only. Scheduled posts are simulated.";
+  const review = state.items.filter((p) => p.state === "review").length;
+  const calendarTab = document.querySelector('[data-tab="queue"]');
+  calendarTab.lastChild.textContent = review
+    ? "Calendar (" + review + ")"
+    : "Calendar";
+  if (review)
+    $("hint").textContent =
+      "Check delivery in Calendar · " + review + " pending review";
   if (!state.healthy)
     message("Worker stopped processing. Check your local database.");
-  week();
+  document.querySelector(".composer").hidden = tab !== "compose";
+  document.querySelector(".library").hidden = tab === "compose";
+  document.querySelector(".controls").hidden = $("days").hidden =
+    tab !== "queue";
+  $("import").hidden = tab !== "draft";
+  document.querySelector(".summary").hidden = tab !== "queue";
+  $("all").hidden = !selected;
+  $("listing").textContent = selected || "Upcoming posts";
+  if (tab === "queue") calendar();
+  else $("month").textContent = tab === "draft" ? "Drafts" : "History";
   const group = (p) =>
     p.state === "draft"
       ? "draft"
@@ -257,24 +345,26 @@ function render() {
         : "queue";
   for (const b of document.querySelectorAll("[data-tab]")) {
     b.classList.toggle("active", tab === b.dataset.tab);
-    b.textContent =
-      { queue: "Queue", draft: "Drafts", history: "History" }[b.dataset.tab] +
-      " " +
-      state.items.filter((p) => group(p) === b.dataset.tab).length;
+    b.setAttribute("aria-pressed", String(tab === b.dataset.tab));
   }
-  const visible = state.items.filter(
-    (p) =>
-      group(p) === tab &&
-      (!selected || dayKey(new Date(p.due * 1000)) === selected),
+  const visible = state.items.filter((p) =>
+    selected
+      ? p.due && dayKey(new Date(p.due * 1000)) === selected
+      : group(p) === tab,
   );
-  if (tab === "queue") visible.sort((a, b) => a.due - b.due);
+  if (tab === "queue")
+    visible.sort(
+      (a, b) =>
+        Number(b.state === "review") - Number(a.state === "review") ||
+        a.due - b.due,
+    );
   $("items").replaceChildren(...visible.map(post));
   if (!visible.length)
     $("items").append(
       make(
         "p",
         selected
-          ? "Nothing queued for this day. Click Queue for all dates."
+          ? "No posts for this day."
           : {
               queue: "Your queue is clear. Schedule a post to fill it.",
               draft: "Save an idea without setting a date.",
@@ -293,10 +383,11 @@ function count() {
   $("count").textContent = Array.from($("body").value.trim()).length + " / 500";
 }
 function clear() {
+  highlightQuick(null);
   edit = null;
   $("body").value = "";
   $("due").value = "";
-  $("editor").textContent = "New post";
+  $("editor").textContent = "What are we writing today?";
   count();
 }
 function save(schedule) {
@@ -332,7 +423,14 @@ function save(schedule) {
     },
     () => {
       tab = schedule ? "queue" : "draft";
-      selected = null;
+      const d = new Date(due * 1000),
+        base = new Date();
+      offset = schedule
+        ? (d.getFullYear() - base.getFullYear()) * 12 +
+          d.getMonth() -
+          base.getMonth()
+        : 0;
+      selected = schedule ? dayKey(d) : null;
       clear();
     },
   );
@@ -364,6 +462,10 @@ $("file").onchange = async (e) => {
     message("Use a JSON array of 1–50 strings, each up to 500 characters.");
   }
 };
+$("all").onclick = () => {
+  selected = null;
+  render();
+};
 $("zone").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
 $("body").oninput = count;
 $("clear").onclick = clear;
@@ -379,6 +481,7 @@ for (const b of document.querySelectorAll("[data-hour]"))
       d.setHours(9, 0, 0, 0);
     }
     $("due").value = inputDate(d);
+    highlightQuick(b.dataset.hour);
     message("");
   };
 for (const b of document.querySelectorAll("[data-tab]"))
@@ -399,3 +502,8 @@ for (const [id, delta] of [
   };
 sync();
 setInterval(() => sync(), 4000);
+function highlightQuick(value) {
+  for (const b of document.querySelectorAll("[data-hour]"))
+    b.classList.toggle("chosen", b.dataset.hour === value);
+}
+$("due").oninput = () => highlightQuick(null);
