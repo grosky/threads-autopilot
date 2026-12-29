@@ -30,6 +30,10 @@ ASSETS = {
 }
 
 
+class LocalServer(ThreadingHTTPServer):
+    daemon_threads = False
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "Local"
     sys_version = ""
@@ -93,8 +97,33 @@ class Handler(BaseHTTPRequestHandler):
         filename, mime = ASSETS[self.path]
         self.send(200, (WEB / filename).read_bytes(), mime)
 
+    def create_drafts(self):
+        if (
+            self.headers.get("Host") != self.server.host
+            or "Origin" in self.headers
+            or self.headers.get("Content-Type") != "application/json"
+            or "Transfer-Encoding" in self.headers
+        ):
+            return self.send(403, {})
+        try:
+            size = int(self.headers.get("Content-Length", "-1"))
+            if not 1 <= size <= 131072:
+                return self.send(413, {})
+            count = self.server.hub.import_only(
+                self.headers.get("Authorization", ""), json.loads(self.rfile.read(size))
+            )
+        except (Invalid, ValueError, RecursionError):
+            return self.send(400, {})
+        except sqlite3.Error:
+            return self.send(503, {})
+        if count is None:
+            return self.send(403, {})
+        return self.send(201, {"created": count})
+
     def do_POST(self):
         server = self.server
+        if server.hub and self.path == "/v1/drafts":
+            return self.create_drafts()
         if (
             self.path != "/queue"
             or self.headers.get("Host") != server.host
@@ -140,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
                     p = hub.activate(data.get("ticket"), data.get("confirm"))
                 else:
                     p = hub.choose(data)
+                if action in ("issue-key", "revoke-key"):
+                    return self.send(200, {"key": hub.draft_key(p, action == "issue-key")})
                 queue, account, live, healthy = p.queue, p.handle, p.client is not None, p.healthy
                 extra = dict(
                     profile=p.key,
@@ -178,7 +209,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(queue, account, live, port=0, container=False):
-    server = ThreadingHTTPServer(("0.0.0.0" if container else "127.0.0.1", port), Handler)
+    server = LocalServer(("0.0.0.0" if container else "127.0.0.1", port), Handler)
     server.host = "127.0.0.1:" + str(server.server_port)
     server.origin = "http://" + server.host
     server.hub = None
@@ -194,13 +225,16 @@ def worker(server, client, stop):
     while not stop.is_set():
         try:
             now = int(time.time())
+            if getattr(server, "hub", None):
+                with server.hub.lock:
+                    server.hub.cleanup()
             if isinstance(server, Profile):
                 server.update_token(now)
                 client = server.client
                 if server.stop.is_set() or (server.expires and server.expires <= now):
                     stop.wait(3)
                     continue
-            server.queue.tick(client, now)
+            server.queue.tick(client, now, stop)
             server.healthy = True
         except sqlite3.Error:
             server.healthy = False
@@ -304,11 +338,11 @@ def main():
         print("Stopping. Waiting for any active delivery.")
     finally:
         stop.set()
+        server.server_close()
         if server.hub:
             with server.hub.lock:
                 for profile in server.hub.profiles.values():
                     profile.stop.set()
-        server.server_close()
         job.join()
 
 

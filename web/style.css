@@ -896,3 +896,20 @@ dialog label {
     padding: 20px;
   }
 }
+#automation {
+  margin-bottom: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+#automation summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 14px;
+}
+#draft-key {
+  width: 100%;
+  margin: 12px 0;
+}
+#profiles #info {
+  overflow-wrap: anywhere;
+}

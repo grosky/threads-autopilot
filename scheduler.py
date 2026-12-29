@@ -236,7 +236,7 @@ class Queue:
             if not result.rowcount:
                 raise Invalid("The queue changed. Refresh before editing.")
 
-    def tick(self, client, now):
+    def tick(self, client, now, stop=None):
         with self.db() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute(
@@ -272,6 +272,8 @@ class Queue:
                 replies = json.loads(row["replies"] or "[]")
                 delivered = []
                 for i, text in enumerate([row["text"], *replies]):
+                    if stop is not None and stop.is_set():
+                        raise ProviderError("Delivery paused. Check your profile before retrying.")
                     options = (
                         {"reply_to": delivered[-1]} if i else ({"media": media} if media else {})
                     )

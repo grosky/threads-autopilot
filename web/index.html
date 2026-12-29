@@ -202,6 +202,27 @@
       </div>
       <p id="info" role="status"></p>
       <div id="choices"></div>
+      <details id="automation">
+        <summary>Draft imports · MCP &amp; CLI</summary>
+        <p id="source"></p>
+        <p>
+          One hour, up to 100 drafts. No reading, scheduling or publishing. A
+          new key replaces the previous one.
+        </p>
+        <div class="row">
+          <button id="issue">Create key</button
+          ><button id="revoke">Revoke</button>
+        </div>
+        <input
+          id="draft-key"
+          type="password"
+          aria-label="Private draft import key"
+          readonly
+          hidden
+          autocomplete="off"
+        />
+        <button id="copy-key" hidden>Copy key</button>
+      </details>
       <div id="setup">
         <h3>Connect Threads</h3>
         <p>

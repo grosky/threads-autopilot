@@ -142,7 +142,7 @@ function message(text) {
 }
 async function sync(data = { action: "list" }, after) {
   if (busy) return;
-  const change = data.action !== "list";
+  const change = data.action !== "list" || Object.hasOwn(data, "profile");
   const requestId = ++seq;
   busy = change;
   try {
@@ -158,6 +158,7 @@ async function sync(data = { action: "list" }, after) {
   } catch (e) {
     if (requestId !== seq) return;
     if (!change) $("status").dataset.offline = "yes";
+    if ($("profiles")?.open) $("info").textContent = e.message;
     message(
       e instanceof TypeError
         ? "Connection lost. Check the scheduler and reload before retrying."
@@ -346,6 +347,7 @@ function render() {
   if (review)
     $("hint").textContent =
       "Check delivery in Calendar · " + review + " pending review";
+  if (state.warning) message(state.warning);
   if (!state.healthy)
     message("Worker stopped processing. Check your local database.");
   document.querySelector(".composer").hidden = tab !== "compose";
@@ -623,6 +625,8 @@ function selectAccount(data) {
   });
 }
 function showAccounts() {
+  $("source").textContent =
+    (state.live ? "@" + state.account : "Simulation") + " · " + location.origin;
   $("info").textContent = "";
   $("decision").hidden = true;
   $("setup").hidden = false;
@@ -693,6 +697,8 @@ async function inspect(data) {
 $("accounts").onclick = showAccounts;
 $("profiles").onclose = () => {
   $("userToken").value = "";
+  $("automation").open = false;
+  showKey("");
 };
 $("dismiss").onclick = () => $("profiles").close();
 $("verify").onclick = () => {
@@ -720,3 +726,31 @@ async function start() {
     await inspect({ action: "pending", ticket: callback.slice(8) });
   }
 }
+
+function showKey(key) {
+  $("draft-key").value = key;
+  $("copy-key").hidden = $("draft-key").hidden = !key;
+}
+for (const id of ["issue", "revoke"]) {
+  $(id).onclick = async () => {
+    try {
+      const { key } = await request({ action: id + "-key" });
+      if ($("profiles").open) {
+        showKey(key);
+        $("info").textContent = key
+          ? "Copy this private key now."
+          : "Draft key revoked.";
+      }
+    } catch (e) {
+      $("info").textContent = e.message;
+    }
+  };
+}
+$("copy-key").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("draft-key").value);
+    $("info").textContent = "Copied. Keep the key private.";
+  } catch {
+    $("info").textContent = "Allow clipboard access to copy this key.";
+  }
+};

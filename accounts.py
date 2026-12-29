@@ -47,6 +47,7 @@ class Profile:
 
 class Connections:
     def __init__(self, base, default, start, oauth=None):
+        self.keys = {}
         self.base, self.default, self.start, self.oauth = base, default, start, oauth
         self.lock = threading.Lock()
         self.profiles = {default.key: default}
@@ -151,6 +152,7 @@ class Connections:
             if data.get("action") == "disconnect":
                 if p is self.default or data.get("confirm") != p.handle:
                     raise Invalid("Confirm the connected account.")
+                self.keys.pop(p.key, None)
                 p.stop.set()
                 del self.profiles[slot]
                 return self.default
@@ -162,3 +164,34 @@ class Connections:
                 dict(key=p.key, account=p.handle, live=p.client is not None)
                 for p in self.profiles.values()
             ]
+
+    def draft_key(self, profile, create):
+        with self.lock:
+            self.keys.pop(profile.key, None)
+            if create and profile.key in self.profiles:
+                key = "draft_" + secrets.token_urlsafe(32)
+                self.keys[profile.key] = [key, time.monotonic() + 3600, 100]
+                return key
+            return ""
+
+    def import_only(self, auth, payload):
+        if (
+            not isinstance(payload, dict)
+            or set(payload) != {"texts"}
+            or not isinstance(payload["texts"], list)
+        ):
+            raise Invalid("Send only a texts array.")
+        with self.lock:
+            for slot, access in self.keys.items():
+                key, until, remaining = access
+                if not secrets.compare_digest(auth.encode(), ("Bearer " + key).encode()):
+                    continue
+                count = len(payload["texts"])
+                if time.monotonic() >= until or count > remaining:
+                    break
+                self.profiles[slot].queue.change(
+                    {"action": "import", "texts": payload["texts"]}, int(time.time())
+                )
+                access[2] -= count
+                return count
+            return None
