@@ -111,11 +111,6 @@ nav,
 footer {
   justify-content: space-between;
 }
-header {
-  height: 92px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-}
 #cloud {
   width: max-content;
   font:
@@ -128,24 +123,6 @@ header {
 #cloud svg {
   width: 39px;
   height: 39px;
-}
-nav {
-  gap: 4px;
-  padding: 4px;
-  border-radius: 36px;
-  background: #ffffff04;
-  border: 1px solid var(--line);
-}
-nav button {
-  background: none;
-  color: #a6a6b0;
-  border: 0;
-  padding: 0 16px;
-}
-nav button.active {
-  background: #ffffff19;
-  color: white;
-  box-shadow: inset 0 1px 1px #ffffff18;
 }
 #mode {
   justify-self: end;
@@ -313,40 +290,6 @@ input::-webkit-calendar-picker-indicator {
   color: #a5d7ff;
   background: #348cff27;
   border-color: #5dadff75;
-}
-.actions {
-  border-top: 1px solid var(--line);
-  margin-top: 16px;
-  padding-top: 18px;
-}
-.actions button {
-  height: 46px;
-  padding: 0 21px;
-  font-size: 15px;
-}
-.actions .plain {
-  padding: 0 10px;
-  color: #999aa2;
-  border: 0;
-}
-#draft {
-  margin-left: auto;
-}
-#add {
-  background: linear-gradient(155deg, #1739dc 3%, #007cff 56%, #50d2ff 96%);
-  color: white;
-  border-color: #91ceff8a;
-  box-shadow:
-    0 6px 24px #1577ff47,
-    inset 0 1px 5px #dcf4ff96,
-    inset 0 -3px 8px #95d7ff80;
-  font-weight: 680;
-  padding: 0 25px;
-}
-#add:hover {
-  box-shadow:
-    0 4px 35px #0e89ff88,
-    inset 0 1px 8px #fff9;
 }
 footer {
   padding: 25px 0;
@@ -516,20 +459,6 @@ h3 {
   padding: 16px 0;
 }
 @media (max-width: 920px) {
-  main {
-    padding: 0 18px;
-  }
-  header {
-    grid-template-columns: 1fr 1fr;
-    height: auto;
-    padding-top: 20px;
-    gap: 18px;
-  }
-  nav {
-    grid-column: 1/-1;
-    grid-row: 2;
-    justify-self: center;
-  }
   .day {
     min-height: 85px;
     padding: 0 3px;
@@ -539,54 +468,6 @@ h3 {
   }
 }
 @media (max-width: 660px) {
-  nav {
-    max-width: 100%;
-    gap: 0;
-  }
-  nav button {
-    padding: 0 9px;
-    font-size: 13px;
-    min-height: 36px;
-  }
-  nav svg,
-  #zone {
-    display: none;
-  }
-  #cloud {
-    font-size: 22px;
-  }
-  #cloud svg {
-    width: 32px;
-    height: 32px;
-  }
-  h1 {
-    font-size: clamp(22px, 6.35vw, 32px);
-    margin-bottom: 30px;
-  }
-  #by {
-    font-size: 15px;
-  }
-  textarea {
-    font-size: 17px;
-  }
-  .write {
-    padding-left: 46px;
-  }
-  .avatar {
-    width: 36px;
-    height: 36px;
-  }
-  .write:after {
-    left: 17px;
-  }
-  .composer {
-    min-height: 0;
-  }
-  .actions button,
-  #add {
-    padding: 0 14px;
-    font-size: 14px;
-  }
   h2 {
     font-size: 22px;
   }
@@ -618,22 +499,6 @@ h3 {
     padding: 0 7px;
   }
 }
-@media (max-width: 380px) {
-  nav button {
-    font-size: 12px;
-    padding: 0 6px;
-  }
-  .actions {
-    gap: 4px;
-  }
-  .actions button,
-  #add {
-    padding: 0 9px;
-  }
-  h2 {
-    font-size: 18px;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .composer,
   .library {
@@ -645,102 +510,6 @@ h3 {
       transform: translateY(7px);
     }
   }
-}
-@media (min-width: 960px) {
-  .preview {
-    isolation: isolate;
-    padding: 58px 56px;
-    background: #08080a;
-    min-height: 100vh;
-  }
-  .preview main {
-    max-width: 1110px;
-    min-height: calc(100svh - 116px);
-    border-radius: 46px;
-    padding: 0 48px;
-    background:
-      radial-gradient(ellipse 75% 70% at 0% 0%, #4230a33d, transparent),
-      radial-gradient(ellipse 70% 80% at 95% 100%, #32298347, transparent),
-      #0b0b17;
-    box-shadow:
-      inset 0 0 2px 1px #eff0ffc2,
-      inset 0 0 11px 2px #9880ffcc,
-      inset 0 0 30px 4px #573aff6e;
-  }
-  .preview main:before,
-  .preview main:after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: inherit;
-    background:
-      radial-gradient(
-        ellipse 38% 65% at 1% 4%,
-        #ffee86 10%,
-        #ffda57ab 52%,
-        transparent 98%
-      ),
-      radial-gradient(ellipse 28% 42% at 24% 100%, #ffe366, transparent 94%),
-      radial-gradient(ellipse 26% 50% at 87% 1%, #ffe889, transparent 93%),
-      linear-gradient(130deg, #9670ff, #5235e1 55%, #a595ff);
-  }
-  .preview main:before {
-    inset: -4px;
-    filter: blur(8px);
-  }
-  .preview main:after {
-    inset: -8px;
-    filter: blur(29px);
-    opacity: 0.59;
-  }
-  .preview .composer {
-    min-height: 440px;
-  }
-  .preview .copy {
-    margin: 28px 0;
-  }
-  .preview .day {
-    min-height: 85px;
-    background: #0e0e1e;
-  }
-  .preview .day:hover {
-    background: #1b1933;
-  }
-  .preview .weekday {
-    background: #18182a;
-  }
-  .preview footer {
-    padding-bottom: 32px;
-  }
-}
-@media (min-width: 921px) and (max-width: 1040px) {
-  nav button {
-    padding: 0 11px;
-  }
-}
-#identity {
-  justify-self: end;
-  display: flex;
-  align-items: flex-end;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 100%;
-  min-width: 0;
-}
-#accounts {
-  height: 28px;
-  min-height: 28px;
-  padding: 0 12px;
-  color: #90cbff;
-  background: #1879f214;
-  border-color: #339bff52;
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 13px;
-  white-space: nowrap;
-  display: block;
-  text-overflow: ellipsis;
 }
 .extras {
   display: flex;
@@ -920,11 +689,583 @@ dialog label {
 #profiles #info {
   overflow-wrap: anywhere;
 }
+body {
+  background: #0a0a0a;
+  --rail: 246px;
+}
+main {
+  margin: 0 0 0 var(--rail);
+  max-width: none;
+  padding: 0 32px;
+}
+#rail {
+  position: fixed;
+  inset: 10px auto 10px 10px;
+  width: 232px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+  overflow: auto;
+  background: #121212;
+  border: 1px solid #2d2d2d;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px #0009;
+}
+header {
+  height: 44px;
+  justify-content: space-between;
+  margin: 0 6px 10px 8px;
+}
+#cloud {
+  font-size: 19px;
+  gap: 12px;
+}
+#cloud svg {
+  height: 27px;
+  width: 27px;
+}
+nav {
+  flex-direction: column;
+  gap: 2px;
+  align-items: stretch;
+}
+nav button,
+#collapse,
+#menu,
+#recent button,
+#identity,
+#copy,
+#draft,
+#clear,
+.extras button,
+#connectors button {
+  border: none;
+  background: none;
+  min-height: 33px;
+  font-weight: 450;
+  color: #a6a6a6;
+  border-radius: 11px;
+  padding: 0 11px;
+  justify-content: flex-start;
+  gap: 11px;
+}
+nav button.active,
+#recent .active,
+nav button:hover,
+#recent button:hover,
+#collapse:hover,
+#identity:hover,
+#top button:hover,
+.extras button:hover,
+#connectors button:hover {
+  background: #2f2f2f;
+  color: white;
+}
+nav button svg,
+#top button svg {
+  width: 16px;
+  height: 16px;
+}
+#collapse,
+#menu,
+#copy,
+#draft {
+  padding: 0 7px;
+}
+#light {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #61adff;
+  box-shadow: 0 0 10px #288aff99;
+  margin-left: auto;
+}
+#light.ready {
+  background: #4add98;
+}
+#plans {
+  margin: 11px 0;
+  flex: 1;
+  border-top: 1px solid var(--line);
+  min-height: 110px;
+}
+#plans .row {
+  padding: 15px 11px 8px;
+  font-size: 12px;
+  color: #858585;
+}
+#recent button {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-size: 13px;
+}
+#hosted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  color: #eee;
+  font-size: 13px;
+  background: #1f1f1f;
+  border: 1px solid #343434;
+  text-decoration: none;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+#hosted span {
+  color: #54a9fc;
+}
+#identity {
+  padding: 10px 5px 4px;
+  line-height: 1.55;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+#identity > span:nth-child(2) {
+  min-width: 0;
+  text-align: left;
+}
+#identity > span:last-child {
+  margin-left: auto;
+}
+#handle {
+  display: block;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #eee;
+  font-size: 13px;
+}
+#face {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e67a10;
+  flex: none;
+  color: white;
+}
+#mode {
+  font-size: 11px;
+  gap: 5px;
+}
+#mode:before {
+  width: 5px;
+  height: 5px;
+}
+#menu {
+  display: none;
+  position: absolute;
+  left: 12px;
+  top: 15px;
+  z-index: 3;
+}
+.compact #rail {
+  display: none;
+}
+.compact #menu {
+  display: flex;
+}
+.compact {
+  --rail: 0px;
+}
+#top {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#top button,
+#top #accounts {
+  font-size: 13px;
+  min-height: 34px;
+  height: 34px;
+}
+#top i {
+  height: 18px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 3px;
+}
+#top #publish {
+  padding: 0 20px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#191820, #101014) padding-box,
+    linear-gradient(110deg, #61c4d5, #c098d7, #767adc, #bc9c9b, #83bae6)
+      border-box;
+  box-shadow:
+    inset 0 0 8px #998bed66,
+    0 0 10px #6f9ff720;
+}
+#top #publish:hover {
+  box-shadow: inset 0 0 16px #7987e698;
+}
+.picker {
+  position: relative;
+}
+#picker {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  width: 310px;
+  max-width: 94vw;
+  background: #181818;
+  border: 1px solid #363636;
+  border-radius: 18px;
+  box-shadow: 0 10px 50px #000a;
+  padding: 20px;
+  z-index: 4;
+}
+.tools {
+  flex-direction: column;
+}
+#zone {
+  display: block;
+  margin: 10px 0;
+  text-align: center;
+}
+#add {
+  width: 100%;
+}
+.blue {
+  background: linear-gradient(135deg, #1957ec, #309cf9);
+  font-weight: 600;
+}
+#top button.blue:hover,
+button.blue:hover {
+  background: #257ef3;
+}
+.composer {
+  min-height: 480px;
+}
+.composer:before {
+  background: radial-gradient(circle, #8abaff47 1px, transparent 1.55px)
+    center/14px 14px;
+  mask-image:
+    radial-gradient(ellipse 52% 55% at 50% 0%, black, transparent),
+    radial-gradient(ellipse 49% 45% at 50% 100%, #0007, transparent),
+    radial-gradient(ellipse 51% 62%, transparent 55%, #0004 79%, transparent);
+}
+.copy {
+  width: min(720px, 100%);
+  margin: 50px 0 24px;
+  min-width: 0;
+}
+h1 {
+  font-size: clamp(29px, 3.3vw, 41px);
+  margin-bottom: 28px;
+}
+.write {
+  min-height: 108px;
+  padding-left: 52px;
+}
+.avatar {
+  background: #e8780f;
+  box-shadow: none;
+  width: 40px;
+  height: 40px;
+}
+.write:after {
+  display: none;
+}
+textarea {
+  font-size: 16px;
+  padding-top: 5px;
+  min-height: 66px;
+  resize: none;
+}
+textarea::placeholder {
+  color: #666;
+}
+#count {
+  font-size: 11px;
+  color: #888;
+}
+.extras {
+  margin: 0 0 35px 41px;
+  gap: 0;
+}
+.extras button,
+#clear {
+  font-size: 13px;
+  color: #909090;
+  padding: 0 9px;
+  min-height: 30px;
+}
+#clear {
+  order: 3;
+  margin-left: auto;
+}
+#run {
+  height: 56px;
+  padding: 8px 10px;
+  display: flex;
+  width: 100%;
+  gap: 13px;
+  background: #151515;
+  box-shadow: 0 6px 34px #000a;
+  border-color: #323232;
+}
+#run svg,
+#run b {
+  height: 35px;
+  width: 35px;
+  border-radius: 50%;
+  border: 1px solid #333;
+  background: #1e1e1e;
+  flex: none;
+}
+#run svg {
+  padding: 7px;
+  stroke: #ccc;
+}
+#brief {
+  font-size: 16px;
+  text-align: left;
+  color: #b8b8b8;
+  font-weight: 400;
+  margin-right: auto;
+}
+#run strong {
+  border-radius: 22px;
+  border: 1px solid #363636;
+  background: #202020;
+  color: #eee;
+  font-size: 12px;
+  padding: 7px 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#run b {
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(145deg, #1655ee, #439ffa);
+  font-size: 21px;
+  font-weight: 400;
+}
+#run:hover {
+  border-color: #6179a8;
+}
+#connectors {
+  display: flex;
+  margin: 8px auto 0;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: #808080;
+}
+#connectors button {
+  font-size: 12px;
+  color: #c5c5c5;
+  padding: 0 8px;
+  min-height: 28px;
+}
+footer {
+  padding: 12px 0;
+  color: #888;
+}
+a {
+  color: var(--blue);
+}
+#agent {
+  width: min(680px, 100%);
+  margin: 70px auto;
+  flex: 1;
+}
+#agent p {
+  color: #b6b6b6;
+  line-height: 1.6;
+  margin: 12px 0 16px;
+}
+#agent h3 {
+  margin-top: 30px;
+  font-size: 18px;
+}
+#clients {
+  display: flex;
+  border-bottom: 1px solid #282828;
+  gap: 15px;
+  margin-top: 24px;
+}
+#clients button {
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #aaa;
+  border-radius: 0;
+}
+#clients button.chosen {
+  color: #fff;
+  border-color: #359cff;
+}
+.snippet,
+#review {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #151515;
+  border-radius: 16px;
+  padding: 15px 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  border: 1px solid #303030;
+  margin: 18px 0;
+}
+.snippet code {
+  overflow-wrap: anywhere;
+  color: #89cafa;
+}
+#access label {
+  display: block;
+  line-height: 1.6;
+  margin: 8px 0;
+  font-size: 14px;
+}
+#private {
+  width: 65%;
+}
+#access {
+  padding: 18px 0;
+}
+#status:not(:empty) {
+  position: fixed;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  background: #221d18;
+  border: 1px solid #634a30;
+  border-radius: 16px;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+#month {
+  overflow-wrap: anywhere;
+}
+.library {
+  min-width: 0;
+}
+.event.draft {
+  background: #392956;
+}
+.pill.scheduled {
+  color: #70bbff;
+}
+@media (max-width: 980px) {
+  body {
+    --rail: 0px;
+  }
+  #rail {
+    display: none;
+  }
+  .opened #rail,
+  #menu {
+    display: flex;
+  }
+  main {
+    padding: 0 18px;
+  }
+  .library {
+    padding-top: 64px;
+  }
+}
+@media (max-width: 660px) {
+  #top {
+    gap: 4px;
+    flex-wrap: wrap;
+    padding-left: 30px;
+    min-height: 62px;
+    height: auto;
+  }
+  #top button,
+  #top #accounts {
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #top #accounts {
+    display: none;
+  }
+  #top #publish {
+    padding: 0 10px;
+  }
+  #top i {
+    margin: 0;
+  }
+  #top #choose span {
+    display: none;
+  }
+  #picker {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 60px;
+  }
+  .write {
+    padding-left: 45px;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+  }
+  #by {
+    font-size: 15px;
+  }
+  .extras {
+    margin-left: 0;
+  }
+  #brief {
+    font-size: 13px;
+  }
+  #run {
+    gap: 8px;
+    height: auto;
+    min-height: 56px;
+  }
+  #run strong {
+    font-size: 11px;
+    padding: 6px;
+  }
+  #run svg {
+    display: none;
+  }
+  #run b {
+    height: 30px;
+    width: 30px;
+  }
+  footer {
+    font-size: 10px;
+  }
+  .snippet,
+  #review {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #connectors button {
+    padding: 0 5px;
+  }
+  #clients {
+    gap: 10px;
+  }
+}
 footer a{color:var(--blue)}.demo-link{display:inline-flex;align-items:center;padding:9px 16px;border:1px solid #489aff88;background:#1367fa20;border-radius:22px;font-size:14px;text-decoration:none;font-weight:600}</style>
     
   </head>
   <body>
-    <main>
+    <aside id="rail">
       <header>
         <a
           id="cloud"
@@ -967,42 +1308,119 @@ footer a{color:var(--blue)}.demo-link{display:inline-flex;align-items:center;pad
           </svg>
           <span>itreds</span></a
         >
-        <nav>
-          <button data-tab="compose" class="active">
-            <svg viewBox="0 0 24 24">
-              <path
-                d="M12 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6"
-              />
-              <path d="m10 11 8.5-8.5a2.1 2.1 0 0 1 3 3L13 14l-4 1Z" /></svg
-            >Compose
-          </button>
-          <button data-tab="queue">
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="5" width="18" height="16" rx="3" />
-              <path
-                d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"
-              /></svg
-            >Calendar
-          </button>
-          <button data-tab="draft">
-            <svg viewBox="0 0 24 24">
-              <path
-                d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6m-6 4h4"
-              /></svg
-            >Drafts
-          </button>
-          <button data-tab="history">
-            <svg viewBox="0 0 24 24">
-              <path d="M3 4v5h5M3 9a9 9 0 1 1 0 6m9-8v5l3 2" /></svg
-            >History
-          </button>
-        </nav>
-        <div id="identity">
-          <div id="mode">Connecting…</div>
-          <button hidden id="accounts">Accounts</button>
-        </div>
+        <button id="collapse" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M10 3v18m6-12-3 3 3 3" />
+          </svg>
+        </button>
       </header>
+      <nav>
+        <button data-tab="compose" class="active">
+          <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></svg>New post
+        </button>
+        <button data-tab="agent">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M8 3v6m8-6v6M5 9h14m-13 0v4a6 6 0 0 0 12 0V9m-6 10v3"
+            /></svg
+          >MCP &amp; agents<span id="light"></span>
+        </button>
+        <button data-tab="draft">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6m-6 4h4"
+            /></svg
+          >Drafts
+        </button>
+        <button data-tab="queue">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path
+              d="M7 3v4m10-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"
+            /></svg
+          >Calendar
+        </button>
+        <button data-tab="history">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 4v5h5M3 9a9 9 0 1 1 0 6m9-8v5l3 2" /></svg
+          >History
+        </button>
+      </nav>
+      <div id="plans">
+        <div class="row">Agent plans <span>⌃</span></div>
+        <div id="recent"></div>
+      </div>
+      <a
+        id="hosted"
+        target="_blank"
+        rel="noopener noreferrer"
+        href="https://itreds.com/app/settings?utm_source=github&amp;utm_medium=demo&amp;utm_campaign=threads_scheduler_hosted#mcp"
+        >Try hosted itreds <span>↗</span></a
+      >
+      <button id="identity">
+        <b id="face">A</b
+        ><span
+          ><b id="handle">Threads</b><span id="mode">Connecting…</span></span
+        ><span>···</span>
+      </button>
+    </aside>
+    <main>
+      <button id="menu" aria-label="Open menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+      </button>
       <p id="status" role="status"></p>
+      <div id="top">
+        <div class="picker">
+          <button id="choose">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M9 21H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3M7 3v4m10-4v4M3 10h10"
+              />
+              <circle cx="17" cy="17" r="5" />
+              <path d="M17 14v3l2 1" /></svg
+            >Schedule <span>⌄</span>
+          </button>
+          <div id="picker" hidden>
+            <div class="tools">
+              <label class="date"
+                ><svg viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="18" height="16" rx="3" />
+                  <path d="M7 3v4m10-4v4M3 10h18" /></svg
+                ><input
+                  aria-label="Publish time"
+                  type="datetime-local"
+                  id="due"
+              /></label>
+              <div id="quick">
+                <button data-hour="1">In an hour</button
+                ><button data-hour="tomorrow">Tomorrow 9 AM</button>
+              </div>
+            </div>
+            <small id="zone"></small
+            ><button class="blue" id="add">Schedule post</button>
+          </div>
+        </div>
+        <button hidden id="accounts">Connect Threads</button>
+        <button id="publish">
+          <svg viewBox="0 0 24 24">
+            <path d="M22 2 2 10l8 4 4 8ZM10 14 22 2" /></svg
+          >Publish</button
+        ><i></i>
+        <button aria-label="Copy post" title="Copy post" id="copy">
+          <svg viewBox="0 0 24 24">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
+          </svg>
+        </button>
+        <button aria-label="Save draft" title="Save draft" id="draft">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 12h6m-6 4h4"
+            />
+          </svg>
+        </button>
+      </div>
       <section class="composer">
         <div class="copy">
           <h1 id="editor">What are we writing today?</h1>
@@ -1015,7 +1433,7 @@ footer a{color:var(--blue)}.demo-link{display:inline-flex;align-items:center;pad
               id="body"
               aria-label="Post text"
               placeholder="Start a thread…"
-              rows="4"
+              rows="2"
             ></textarea>
           </div>
           <div id="attachment" hidden>
@@ -1046,28 +1464,6 @@ footer a{color:var(--blue)}.demo-link{display:inline-flex;align-items:center;pad
           </div>
           <div id="parts"></div>
           <div class="extras">
-            <button id="attach">
-              <svg viewBox="0 0 24 24">
-                <rect x="3" y="3" width="18" height="18" rx="4" />
-                <circle cx="9" cy="9" r="2" />
-                <path d="m3 17 4-4 3 3 5-6 6 6" /></svg
-              >Add media
-            </button>
-            <button id="append">＋ Add reply</button>
-          </div>
-          <div class="tools">
-            <label class="date"
-              ><svg viewBox="0 0 24 24">
-                <rect x="3" y="5" width="18" height="16" rx="3" />
-                <path d="M7 3v4m10-4v4M3 10h18" /></svg
-              ><input aria-label="Publish time" type="datetime-local" id="due"
-            /></label>
-            <div id="quick">
-              <button data-hour="1">In an hour</button
-              ><button data-hour="tomorrow">Tomorrow 9 AM</button>
-            </div>
-          </div>
-          <div class="actions">
             <button
               class="plain"
               id="clear"
@@ -1078,16 +1474,96 @@ footer a{color:var(--blue)}.demo-link{display:inline-flex;align-items:center;pad
                 <path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 5v5m4-5v5" />
               </svg>
             </button>
-            <small id="zone"></small>
-            <button id="draft">Save draft</button>
-            <button id="add" class="primary">
+
+            <button id="attach">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m3 17 4-4 3 3 5-6 6 6" /></svg
+              >Add media
+            </button>
+            <button id="append">＋ Add reply</button>
+          </div>
+
+          <div id="prompt">
+            <button id="run">
               <svg viewBox="0 0 24 24">
                 <path
-                  d="M11 21H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4M7 3v4m10-4v4M3 10h18m-7 8h8m-4-4v8"
+                  d="M8 3v6m8-6v6M5 9h14m-13 0v4a6 6 0 0 0 12 0V9m-6 10v3"
                 /></svg
-              >Schedule
+              ><span id="brief"
+                >Schedule five posts about small homes at 9 AM next week</span
+              ><strong id="go">Run demo</strong><b>↑</b>
             </button>
+            <div id="connectors">
+              <span>Connect</span> <button id="gpt">ChatGPT</button
+              ><button id="claude">Claude</button
+              ><button id="local">Local MCP</button>
+            </div>
           </div>
+        </div>
+      </section>
+      <section id="agent" hidden>
+        <h2>Connect an agent</h2>
+        <p>
+          Give your agent a brief. It can schedule a full week on Threads, move
+          posts and check what went live.
+        </p>
+        <div id="clients">
+          <button data-client="gpt">ChatGPT</button
+          ><button data-client="claude">Claude</button
+          ><button data-client="local">Local MCP</button>
+        </div>
+        <div id="host">
+          <h3 id="client-title"></h3>
+          <p>
+            Connect Threads in
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href="https://itreds.com/app/settings?utm_source=github&amp;utm_medium=mcp&amp;utm_campaign=threads_scheduler_connect#mcp"
+              >itreds settings ↗</a
+            >. Hosted MCP requires a paid itreds plan and a client that supports
+            write tools.
+          </p>
+          <div class="snippet">
+            <code id="endpoint">https://api.itreds.com/mcp</code
+            ><button id="copy-url">Copy</button>
+          </div>
+          <p id="steps"></p>
+          <a id="open-client" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div id="self" hidden>
+          <h3>Run the scheduler on your machine</h3>
+          <p>
+            Use Claude Desktop, Codex or another stdio client. Keep the
+            scheduler running after you close the chat.
+          </p>
+          <div id="install">
+            <div class="snippet">
+              <code>python3 app.py --connect --port 8765</code>
+            </div>
+            <p>
+              Start in simulation. Create an agent key in your local dashboard,
+              then connect your MCP client. For live posts, bring your own Meta
+              app.
+            </p>
+          </div>
+          <!-- end-local -->
+          <a
+            href="https://github.com/grosky/threads-scheduler/blob/main/docs/agents.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Local setup &amp; client configs ↗</a
+          >
+        </div>
+        <h3>Try this in your chat</h3>
+        <div class="snippet">
+          <span id="example"
+            >Use my project notes to write five different Threads posts. Show me
+            the account and schedule for next Monday to Friday at 9 AM New York
+            time. Once I approve, schedule them and verify each slot.</span
+          ><button id="copy-example">Copy</button>
         </div>
       </section>
       <section class="library" hidden>
@@ -1101,6 +1577,7 @@ footer a{color:var(--blue)}.demo-link{display:inline-flex;align-items:center;pad
           <button id="import">Import drafts</button>
           <input id="file" type="file" accept=".json,application/json" hidden />
         </div>
+        <div id="review" hidden></div>
         <div id="days"></div>
         <div class="row summary">
           <h3 id="listing">Queue</h3>
@@ -1108,7 +1585,7 @@ footer a{color:var(--blue)}.demo-link{display:inline-flex;align-items:center;pad
         </div>
         <div id="items"></div>
       </section>
-      <footer><span id="storage"></span><span id="hint" hidden></span><a target="_blank" rel="noopener noreferrer" href="https://github.com/grosky/threads-scheduler">Source &amp; local setup ↗</a><a class="demo-link" target="_blank" rel="noopener noreferrer" href="https://itreds.com/?utm_source=github&amp;utm_medium=demo&amp;utm_campaign=threads_scheduler_hosted">Try hosted itreds ↗</a></footer>
+      <footer><span id="storage"></span><span id="hint" hidden></span><a target="_blank" rel="noopener noreferrer" href="https://github.com/grosky/threads-scheduler">Get the MCP server ↗</a></footer>
     </main>
     
 <script>"use strict";
@@ -1128,6 +1605,7 @@ const timeText = (date) =>
   });
 const label = {
   draft: "Draft",
+  cancelled: "Cancelled",
   scheduled: "Scheduled",
   sending: "Sending",
   published: "Published",
@@ -1145,54 +1623,6 @@ let state,
 let previewId = 0;
 const scratch = [];
 if (preview) {
-  const ideas = [
-    "Before the renovation, the kitchen had one outlet.",
-    "Floor plan for a 32 m² apartment.",
-    "",
-    "A window seat with room for six blankets.",
-    "Warm white or cool white? Here’s the same wall in both.",
-    "",
-    "The budget for our first renovation.",
-    "Entryway storage in just 45 cm.",
-    "Two desks and one window.",
-    "",
-    "",
-    "The sofa doubles as a guest bed.",
-    "A tiny balcony in winter.",
-    "",
-    "Bedroom curtains made from tablecloths.",
-    "Our dining table folds away after dinner.",
-    "A shelf above the doorway.",
-    "",
-    "Kitchen lighting at three different heights.",
-    "Plants that survived a north-facing window.",
-    "",
-    "A bathroom with no cabinets.",
-    "",
-    "Before and after the wall came down.",
-    "The biggest mistake in our first apartment.",
-    "",
-    "A weekend of repainting.",
-    "One month in our new place.",
-  ];
-  const base = new Date();
-  for (const [i, text] of ideas.entries()) {
-    if (!text) continue;
-    const d = new Date(
-      base.getFullYear(),
-      base.getMonth(),
-      i + 1,
-      [12, 17, 9, 18, 12, 11, 10][i % 7],
-      i % 7 === 2 || i % 7 === 4 ? 30 : 0,
-    );
-    scratch.push({
-      id: ++previewId,
-      revision: 1,
-      text,
-      due: +d / 1000,
-      state: "scheduled",
-    });
-  }
   scratch.push({
     id: ++previewId,
     revision: 1,
@@ -1286,10 +1716,10 @@ function calendar() {
   );
   const byDay = new Map();
   for (const post of state.items) {
-    if (!post.due) continue;
-    const k = dayKey(new Date(post.due * 1000));
+    if (!post.due && !post.proposed) continue;
+    const k = dayKey(new Date((post.due || post.proposed) * 1000));
     if (!byDay.has(k)) byDay.set(k, []);
-    byDay.get(k).push(post);
+    byDay.get(k).push({ ...post, due: post.due || post.proposed });
   }
   for (let i = 1 - lead; i <= Math.ceil((lead + size) / 7) * 7 - lead; i++) {
     const d = new Date(first);
@@ -1341,10 +1771,16 @@ function post(row) {
   top.append(
     make(
       "span",
-      row.due ? timeText(new Date(row.due * 1000)) : "Unscheduled",
+      row.due || row.proposed
+        ? timeText(new Date((row.due || row.proposed) * 1000))
+        : "Unscheduled",
       "time",
     ),
-    make("span", label[row.state], "pill " + row.state),
+    make(
+      "span",
+      row.proposed ? "Proposed" : label[row.state],
+      "pill " + row.state,
+    ),
   );
   card.append(top, make("p", row.text));
   if (row.media)
@@ -1370,7 +1806,10 @@ function post(row) {
         $("body").value = row.text;
         count();
         highlightQuick(null);
-        $("due").value = row.due ? inputDate(new Date(row.due * 1000)) : "";
+        $("due").value =
+          row.due || row.proposed
+            ? inputDate(new Date((row.due || row.proposed) * 1000))
+            : "";
         tab = "compose";
         selected = null;
         render();
@@ -1412,7 +1851,8 @@ function render() {
   document.querySelector(".avatar").textContent =
     Array.from(state.account)[0]?.toUpperCase() || "@";
   $("by").textContent = "@" + state.account;
-  $("accounts").hidden = !state.profiles;
+  $("accounts").hidden = !state.profiles || state.live;
+  agentView();
   $("accounts").textContent = state.live
     ? "@" + state.account
     : "Connect Threads";
@@ -1444,7 +1884,9 @@ function render() {
   if (!state.healthy)
     message("Worker stopped processing. Check your local database.");
   document.querySelector(".composer").hidden = tab !== "compose";
-  document.querySelector(".library").hidden = tab === "compose";
+  document.querySelector(".library").hidden = ["compose", "agent"].includes(
+    tab,
+  );
   document.querySelector(".controls").hidden = $("days").hidden =
     tab !== "queue";
   $("import").hidden = tab !== "draft";
@@ -1452,11 +1894,13 @@ function render() {
   $("all").hidden = !selected;
   $("listing").textContent = selected || "Upcoming posts";
   if (tab === "queue") calendar();
-  else $("month").textContent = tab === "draft" ? "Drafts" : "History";
+  else
+    $("month").textContent =
+      tab === "plan" ? planName : tab === "draft" ? "Drafts" : "History";
   const group = (p) =>
     p.state === "draft"
       ? "draft"
-      : ["published", "simulated"].includes(p.state)
+      : ["published", "simulated", "cancelled"].includes(p.state)
         ? "history"
         : "queue";
   for (const b of document.querySelectorAll("[data-tab]")) {
@@ -1464,10 +1908,18 @@ function render() {
     b.setAttribute("aria-pressed", String(tab === b.dataset.tab));
   }
   const visible = state.items.filter((p) =>
-    selected
-      ? p.due && dayKey(new Date(p.due * 1000)) === selected
-      : group(p) === tab,
+    tab === "plan"
+      ? p.plan === planName
+      : selected
+        ? (p.due || p.proposed) &&
+          dayKey(new Date((p.due || p.proposed) * 1000)) === selected
+        : group(p) === tab,
   );
+  if (tab === "plan")
+    visible.sort(
+      (a, b) =>
+        (a.due || a.proposed || Infinity) - (b.due || b.proposed || Infinity),
+    );
   if (tab === "queue")
     visible.sort(
       (a, b) =>
@@ -1506,15 +1958,21 @@ function clear() {
   edit = null;
   $("body").value = "";
   $("due").value = "";
-  $("editor").textContent = "What are we writing today?";
+  $("picker").hidden = true;
+  $("editor").textContent = preview
+    ? "What should your agent post?"
+    : "What are we writing today?";
   count();
 }
 function save(schedule) {
-  if (!state || busy) return;
+  if (!state || busy || playing) return;
   const text = $("body").value.trim(),
-    due = schedule
-      ? Math.floor(new Date($("due").value).getTime() / 1000)
-      : null;
+    due =
+      schedule === "now"
+        ? now() + 15
+        : schedule
+          ? Math.floor(new Date($("due").value).getTime() / 1000)
+          : null;
   if (!text || Array.from(text).length > 500)
     return message("Enter 1–500 characters.");
   const replies = Array.from($("parts").querySelectorAll("textarea"), (el) =>
@@ -1635,9 +2093,7 @@ for (const b of document.querySelectorAll("[data-hour]"))
   };
 for (const b of document.querySelectorAll("[data-tab]"))
   b.onclick = () => {
-    tab = b.dataset.tab;
-    selected = null;
-    render();
+    openTab(b.dataset.tab);
   };
 for (const [id, delta] of [
   ["prev", -1],
@@ -1649,6 +2105,249 @@ for (const [id, delta] of [
     selected = null;
     render();
   };
+let planName = null,
+  client = preview ? "gpt" : "local",
+  playing = false;
+function openTab(next, plan = null) {
+  if (playing) return;
+  tab = next;
+  selected = null;
+  planName = plan;
+  $("picker").hidden = true;
+  document.body.classList.remove("opened");
+  render();
+  window.scrollTo(0, 0);
+}
+function connect(which) {
+  client = which;
+  openTab("agent");
+}
+for (const id of ["gpt", "claude", "local"]) $(id).onclick = () => connect(id);
+for (const el of document.querySelectorAll("[data-client]"))
+  el.onclick = () => connect(el.dataset.client);
+async function copyText(id, text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    message("Copied.");
+    setTimeout(() => {
+      if ($("status").textContent === "Copied.") message("");
+    }, 1800);
+  } catch {
+    message("Allow clipboard access to copy this " + id + ".");
+  }
+}
+$("copy-url").onclick = () => copyText("URL", $("endpoint").textContent);
+$("copy-example").onclick = () => copyText("prompt", $("example").textContent);
+$("copy").onclick = () =>
+  copyText(
+    "post",
+    [
+      $("body").value,
+      ...Array.from($("parts").querySelectorAll("textarea"), (e) => e.value),
+    ].join("\n\n"),
+  );
+$("choose").onclick = () => ($("picker").hidden = !$("picker").hidden);
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".picker")) $("picker").hidden = true;
+});
+$("publish").onclick = () => save("now");
+$("menu").onclick = () => {
+  document.body.classList.remove("compact");
+  document.body.classList.add("opened");
+};
+$("collapse").onclick = () => {
+  document.body.classList.remove("opened");
+  document.body.classList.add("compact");
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    document.body.classList.remove("opened");
+    $("picker").hidden = true;
+  }
+});
+$("identity").onclick = () =>
+  state?.profiles ? $("accounts").click() : connect("gpt");
+function agentView() {
+  if (preview && !edit)
+    $("editor").textContent = "What should your agent post?";
+
+  $("agent").hidden = tab !== "agent";
+  $("top").hidden = tab !== "compose";
+  $("handle").textContent = "@" + state.account;
+  $("face").textContent = document.querySelector(".avatar").textContent;
+  $("light").classList.toggle("ready", !!state.agent);
+  for (const el of document.querySelectorAll("[data-client]"))
+    el.classList.toggle("chosen", el.dataset.client === client);
+  $("self").hidden = client !== "local";
+  $("host").hidden = client === "local";
+  const gpt = client === "gpt";
+  $("client-title").textContent = gpt
+    ? "ChatGPT via itreds"
+    : "Claude via itreds";
+  $("steps").textContent =
+    (gpt
+      ? "Add a custom MCP server in ChatGPT."
+      : "In Claude, choose Add custom connector.") +
+    " Paste the URL, sign in with OAuth and grant only the access you need. Enable scheduling for autoposting.";
+  $("open-client").href = gpt
+    ? "https://chatgpt.com/#apps"
+    : "https://claude.ai/settings/connectors";
+  $("open-client").textContent = gpt ? "Open ChatGPT ↗" : "Open Claude ↗";
+  $("install").hidden = !!state.profiles;
+  if (!preview && state.profiles) accessView();
+  const plans = [...new Set(state.items.map((p) => p.plan).filter(Boolean))];
+  const buttons = plans.map((name) =>
+    button(
+      name,
+      () => openTab("plan", name),
+      name === planName && tab === "plan" ? "active" : "",
+    ),
+  );
+  $("recent").replaceChildren(
+    ...(plans.length
+      ? buttons
+      : [
+          button(preview ? "▷  Run agent demo" : "＋  Connect an agent", () =>
+            preview ? demo() : connect("local"),
+          ),
+        ]),
+  );
+  if (!preview) {
+    $("go").textContent = state.agent ? "Manage" : "Connect";
+    $("brief").textContent = state.agent
+      ? "Manage agent access"
+      : "Schedule with ChatGPT, Claude or MCP";
+  }
+  const panel = $("review");
+  panel.replaceChildren();
+  const pending = state.items.filter(
+    (r) => r.plan === planName && r.proposed && r.state === "draft",
+  );
+  panel.hidden = true;
+  if (tab === "plan" && pending.length) {
+    panel.hidden = false;
+    const refs = pending.map(({ id, revision }) => ({ id, revision }));
+    const handle = state.account;
+    panel.append(
+      make("span", "Proposed times · " + $("zone").textContent),
+      button(
+        "Approve & schedule " + pending.length,
+        () => {
+          const summary = pending
+            .map(
+              (p) =>
+                timeText(new Date(p.proposed * 1000)) +
+                " · " +
+                [p.text, ...p.replies, p.media?.url, p.media?.alt]
+                  .filter(Boolean)
+                  .join("\n"),
+            )
+            .join("\n\n");
+          if (
+            confirm("Schedule these posts for @" + handle + "?\n\n" + summary)
+          )
+            sync({ action: "approve", confirm: handle, refs });
+        },
+        "blue",
+      ),
+    );
+  }
+  if (
+    preview &&
+    tab === "queue" &&
+    state.items.some((p) => p.plan === "small-spaces")
+  ) {
+    panel.hidden = false;
+    panel.append(
+      make("span", "Agent demo · Autopilot queue for next week"),
+      button(
+        "Simulate delivery",
+        () => {
+          for (const r of scratch)
+            if (r.plan === "small-spaces" && r.state === "scheduled")
+              r.state = "simulated";
+          openTab("history");
+        },
+        "blue",
+      ),
+    );
+    if (
+      !state.items.some(
+        (p) => p.plan === "small-spaces" && p.state === "scheduled",
+      )
+    )
+      panel.hidden = true;
+  }
+}
+async function demo() {
+  if (playing || !state) return;
+  if (scratch.some((p) => p.plan === "small-spaces"))
+    return openTab("plan", "small-spaces");
+  if (modified() && !confirm("Clear the editor to run the example?")) return;
+  clear();
+  openTab("compose");
+  playing = true;
+  document.querySelector("main").inert = true;
+  const texts = [
+    "My home office takes up two square metres. At six, it folds back into the wall.",
+    "Before you buy a desk, tape its outline to the floor. Can you open the door with someone sitting there?",
+    "A shelf above the doorway holds every suitcase we own.",
+    "Our dining table folds away after dinner. The chairs took longer to figure out.",
+    "What’s the smallest change that made your home feel bigger?",
+  ];
+  const delay = (ms) =>
+    new Promise((r) =>
+      setTimeout(
+        r,
+        matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms,
+      ),
+    );
+  const field = $("body");
+  field.readOnly = true;
+  $("go").textContent = "Planning…";
+  $("brief").textContent = "Agent demo · Preparing five posts";
+  for (let i = 0; i < texts[0].length; i += 3) {
+    field.value = texts[0].slice(0, i + 3);
+    count();
+    await delay(31);
+  }
+  $("go").textContent = "Scheduling…";
+  $("brief").textContent = "Mon – Fri  ·  9:00 AM  ·  @anya.space";
+  await delay(800);
+  const base = new Date(),
+    date = new Date();
+  date.setDate(base.getDate() + 7 - ((base.getDay() + 6) % 7));
+  date.setHours(9, 0, 0, 0);
+  offset =
+    12 * (date.getFullYear() - base.getFullYear()) +
+    date.getMonth() -
+    base.getMonth();
+  for (const [i, text] of texts.entries()) {
+    scratch.unshift({
+      id: ++previewId,
+      text,
+      revision: 1,
+      plan: "small-spaces",
+      due: Math.floor(+date / 1000),
+      state: "scheduled",
+      replies: i
+        ? []
+        : [
+            "The hard part was leaving enough space for the charger when the desk closes.",
+          ],
+    });
+    date.setDate(date.getDate() + 1);
+  }
+  field.readOnly = false;
+  clear();
+  playing = false;
+  document.querySelector("main").inert = false;
+  $("brief").textContent = "Five posts planned by the demo agent";
+  $("go").textContent = "View plan";
+  openTab("queue");
+}
+$("run").onclick = () => (preview ? demo() : connect("local"));
+
 sync();
 setInterval(() => sync(), 4000);
 function highlightQuick(value) {
