@@ -10,7 +10,7 @@ This preview is for one trusted operator on a personal device. Use a patched Pyt
 - Drafts, schedules, media URLs, delivery status and IDs are **unencrypted** in the local data directory (default ~/.local/share/itreds-scheduler) or Docker volume. Use a private directory and encrypted storage. Protect backups. Never use media links containing private tokens. Meta retrieves media from its public URL when publishing. Removing a local post is not secure erasure.
 - A disconnected account or terminated worker may have a request in flight. Never automatically resubmit uncertain posts. Check the profile first.
 
-If a token leaks, stop the worker and revoke access through Meta before generating a replacement. For a leaked app secret rotate it in your own developer dashboard. Use [private vulnerability reporting](https://github.com/grosky/threads-scheduler/security/advisories/new) or email hello@itreds.com with a minimal description. Never include a real token, local session URL, database, private post or credentials.
+If a token leaks, stop the worker and revoke access through Meta before generating a replacement. For a leaked app secret rotate it in your own developer dashboard. Use [private vulnerability reporting](https://github.com/grosky/threads-autopilot/security/advisories/new) or email hello@itreds.com with a minimal description. Never include a real token, local session URL, database, private post or credentials.
 
 ## Agent access
 

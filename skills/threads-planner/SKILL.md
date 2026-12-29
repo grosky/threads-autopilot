@@ -1,6 +1,6 @@
 ---
 name: threads-planner
-description: Turn approved source material into a Threads publishing schedule. Use for batch scheduling, rescheduling, delivery checks and follow-up planning via Threads Scheduler MCP.
+description: Turn approved source material into a Threads publishing schedule. Use for batch scheduling, rescheduling, delivery checks and follow-up planning via Threads Autopilot MCP.
 ---
 
 1. Run get_profile. Report handle, live/simulation, mode and warning. Check the user's target, time zone, cadence, source material and authorization. Never ask for a token in chat.

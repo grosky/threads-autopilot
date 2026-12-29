@@ -1,11 +1,11 @@
-<h1 align="center">Threads Scheduler · MCP for Threads</h1>
+<h1 align="center">Threads Autopilot</h1>
 
 <p align="center"><strong>Give your agent a brief. Schedule a week of Threads posts in one chat.</strong><br>
 Claude, ChatGPT, Codex and other agents can schedule content and check delivery.<br>
 The publishing queue keeps running after you close the chat.</p>
 
 <p align="center">
-  <a href="https://grosky.github.io/threads-scheduler/"><strong>Run the agent demo</strong></a> &nbsp; · &nbsp;
+  <a href="https://grosky.github.io/threads-autopilot/"><strong>Run the agent demo</strong></a> &nbsp; · &nbsp;
   <a href="docs/agents.md#local-setup">Self-host for free</a> &nbsp; · &nbsp;
   <a href="https://itreds.com/app/settings?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threads_scheduler_header#mcp"><strong>Connect via itreds ↗</strong></a>
 </p>
@@ -14,7 +14,7 @@ The publishing queue keeps running after you close the chat.</p>
 
 > “Turn this week's changelog into five short posts. Schedule one every weekday at 9 AM in New York. Move Friday’s post to noon and show me the final calendar.”
 
-**[Try the simulation](https://grosky.github.io/threads-scheduler/)** → Run demo → Simulate delivery. This is a scripted example with sample content. No account, external model or public posting. [Download the offline demo](https://github.com/grosky/threads-scheduler/releases/download/v0.3.0-preview.1/Threads-Scheduler.html).
+**[Try the simulation](https://grosky.github.io/threads-autopilot/)** → Run demo → Simulate delivery. This is a scripted example with sample content. No account, external model or public posting. [Download the offline demo](https://github.com/grosky/threads-autopilot/releases/download/v0.3.0-preview.2/Threads-Autopilot.html).
 
 ## Connect your agent
 
@@ -34,11 +34,13 @@ The publishing queue keeps running after you close the chat.</p>
 
 The agent runs in your chosen client. The scheduler handles delivery. For a fresh plan every week, run the brief as a recurring task in your agent or workflow runner.
 
-## Run the scheduler
+## Run Threads Autopilot
 
-[Download the project ZIP](https://github.com/grosky/threads-scheduler/archive/refs/heads/main.zip), extract it and open a terminal in the project folder. Use one of the following options.
+[Download the project ZIP](https://github.com/grosky/threads-autopilot/archive/refs/heads/main.zip), extract it and open a terminal in the project folder. Use one of the following options.
 
 ### Docker Compose
+
+Upgrading an existing Docker installation? Keep your original folder name or pass the previous Compose project name with `docker compose -p <previous-project> up --build` to reuse your queue volume.
 
 With Docker Engine 28+ or current Docker Desktop, run this command.
 

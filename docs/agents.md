@@ -56,8 +56,8 @@ Use absolute paths to the virtual environment and agent.py. The optional [planne
 {
   "mcpServers": {
     "threads": {
-      "command": "/absolute/path/threads-scheduler/.venv/bin/python",
-      "args": ["/absolute/path/threads-scheduler/agent.py", "--connection", "studio", "mcp"]
+      "command": "/absolute/path/threads-autopilot/.venv/bin/python",
+      "args": ["/absolute/path/threads-autopilot/agent.py", "--connection", "studio", "mcp"]
     }
   }
 }

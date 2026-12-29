@@ -39,8 +39,8 @@ Configure a local stdio client that can supply `ITREDS_DRAFT_KEY` privately to t
 {
   "mcpServers": {
     "threads-drafts": {
-      "command": "/absolute/path/threads-scheduler/.venv/bin/python",
-      "args": ["/absolute/path/threads-scheduler/drafts.py", "--origin", "http://127.0.0.1:8765", "--mcp"]
+      "command": "/absolute/path/threads-autopilot/.venv/bin/python",
+      "args": ["/absolute/path/threads-autopilot/drafts.py", "--origin", "http://127.0.0.1:8765", "--mcp"]
     }
   }
 }

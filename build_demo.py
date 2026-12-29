@@ -55,7 +55,7 @@ def build():
     )
     source = source.replace(
         '<span id="hint"></span>',
-        '<span id="hint" hidden></span><a target="_blank" rel="noopener noreferrer" href="https://github.com/grosky/threads-scheduler">Get the MCP server ↗</a>',
+        '<span id="hint" hidden></span><a target="_blank" rel="noopener noreferrer" href="https://github.com/grosky/threads-autopilot">Get the MCP server ↗</a>',
     )
     source = source.replace(
         "Meta fetches this file at publish time. Use a public URL without\n              secrets.",
