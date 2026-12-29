@@ -3,8 +3,12 @@ const $ = (id) => document.getElementById(id);
 const preview = location.protocol === "file:";
 document.body.classList.toggle("preview", preview);
 let key = "";
+const callback = location.hash.slice(1);
 if (!preview) {
-  key = location.hash.slice(1) || sessionStorage.getItem("desk") || "";
+  key =
+    (/^[a-zA-Z0-9_-]{43}$/.test(callback)
+      ? callback
+      : sessionStorage.getItem("desk")) || "";
   sessionStorage.setItem("desk", key);
   history.replaceState(null, "", "/");
 }
@@ -102,6 +106,8 @@ function local(data) {
       const row = {
         text,
         due: data.due,
+        replies: data.replies,
+        media: data.media,
         revision: 1,
         id: ++previewId,
         state: data.due ? "scheduled" : "draft",
@@ -125,7 +131,7 @@ async function request(data) {
   const response = await fetch("/queue", {
     method: "POST",
     headers: { "X-Session": key, "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: JSON.stringify({ profile: state?.profile, ...data }),
   });
   const payload = await response.json();
   if (!response.ok) throw Error(payload.error || "Queue unavailable.");
@@ -247,15 +253,25 @@ function post(row) {
     make("span", label[row.state], "pill " + row.state),
   );
   card.append(top, make("p", row.text));
+  if (row.media)
+    card.append(
+      make("small", row.media.kind + " · " + row.media.url, "linktext"),
+    );
+  for (const [i, text] of (row.replies || []).entries())
+    card.append(make("p", i + 2 + " · " + text, "continuation"));
+  if (row.delivered?.length > 1)
+    card.append(make("small", row.delivered.length + " posts confirmed · "));
   if (row.note) card.append(make("div", row.note, "note"));
   if (row.remote) card.append(make("small", "Threads post ID · " + row.remote));
   const ref = { id: row.id, revision: row.revision };
   if (["draft", "scheduled"].includes(row.state))
     actions.append(
       button("Edit", () => {
-        if ($("body").value && !confirm("Replace the current editor text?"))
-          return;
+        if (modified() && !confirm("Replace the current editor text?")) return;
+        clear();
         edit = ref;
+        if (row.media) setMedia(row.media);
+        for (const text of row.replies || []) addReply(text);
         $("editor").textContent = "Edit post";
         $("body").value = row.text;
         count();
@@ -267,7 +283,7 @@ function post(row) {
         $("body").focus();
       }),
     );
-  if (row.state === "review")
+  if (row.state === "review" && !row.remote)
     actions.append(
       button("Return to drafts", () => {
         if (
@@ -302,6 +318,10 @@ function render() {
   document.querySelector(".avatar").textContent =
     Array.from(state.account)[0]?.toUpperCase() || "@";
   $("by").textContent = "@" + state.account;
+  $("accounts").hidden = !state.profiles;
+  $("accounts").textContent = state.live
+    ? "@" + state.account
+    : "Connect Threads";
   $("mode").className = state.live ? "live" : "";
   $("mode").textContent = state.live
     ? "Live publishing"
@@ -317,6 +337,7 @@ function render() {
     : state.live
       ? "Keep this computer awake and the scheduler running."
       : "Demo only. Scheduled posts are simulated.";
+  if (state.warning) $("hint").textContent = state.warning;
   const review = state.items.filter((p) => p.state === "review").length;
   const calendarTab = document.querySelector('[data-tab="queue"]');
   calendarTab.lastChild.textContent = review
@@ -383,6 +404,9 @@ function count() {
   $("count").textContent = Array.from($("body").value.trim()).length + " / 500";
 }
 function clear() {
+  setMedia(null);
+  $("parts").replaceChildren();
+  $("append").hidden = false;
   highlightQuick(null);
   edit = null;
   $("body").value = "";
@@ -398,6 +422,34 @@ function save(schedule) {
       : null;
   if (!text || Array.from(text).length > 500)
     return message("Enter 1–500 characters.");
+  const replies = Array.from($("parts").querySelectorAll("textarea"), (el) =>
+    el.value.trim(),
+  );
+  if (replies.some((v) => !v || Array.from(v).length > 500))
+    return message("Each reply needs 1–500 characters.");
+  const media = $("attachment").hidden
+    ? null
+    : {
+        kind: $("kind").value,
+        url: $("url").value.trim(),
+        alt: $("alt").value.trim(),
+      };
+  if (media) {
+    try {
+      const u = new URL(media.url);
+      if (
+        u.protocol !== "https:" ||
+        !u.hostname.includes(".") ||
+        u.username ||
+        u.password ||
+        u.hash ||
+        u.port
+      )
+        throw Error();
+    } catch {
+      return message("Enter a public HTTPS image or video URL.");
+    }
+  }
   if (schedule && (!due || due <= now() || due > now() + 366 * 86400))
     return message("Choose a future time within one year.");
   if (
@@ -409,7 +461,7 @@ function save(schedule) {
         " on " +
         timeText(new Date(due * 1000)) +
         "?\n\n" +
-        text,
+        [text, media?.url, ...replies].filter(Boolean).join("\n\n"),
     )
   )
     return;
@@ -417,6 +469,8 @@ function save(schedule) {
     {
       ...edit,
       action: "save",
+      media,
+      replies,
       text,
       due,
       confirm: schedule ? state.account : null,
@@ -500,10 +554,169 @@ for (const [id, delta] of [
     selected = null;
     render();
   };
-sync();
+start();
 setInterval(() => sync(), 4000);
 function highlightQuick(value) {
   for (const b of document.querySelectorAll("[data-hour]"))
     b.classList.toggle("chosen", b.dataset.hour === value);
 }
 $("due").oninput = () => highlightQuick(null);
+function setMedia(media) {
+  $("attachment").hidden = !media;
+  $("attach").hidden = !!media;
+  $("kind").value = media?.kind || "IMAGE";
+  $("url").value = media?.url || "";
+  $("alt").value = media?.alt || "";
+}
+function modified() {
+  return (
+    $("body").value ||
+    $("parts").childElementCount ||
+    !$("attachment").hidden ||
+    edit
+  );
+}
+function addReply(value = "") {
+  const parts = $("parts");
+  if (parts.childElementCount >= 9) return;
+  const box = make("div", "", "reply"),
+    field = make("textarea", ""),
+    num = make("small", ""),
+    top = make("div", "", "row");
+  field.value = value;
+  field.setAttribute("aria-label", "Reply");
+  field.placeholder = "Continue the thread…";
+  field.rows = 2;
+  field.oninput = () => {
+    num.textContent = Array.from(field.value.trim()).length + " / 500";
+  };
+  field.oninput();
+  const remove = button("×", () => {
+    box.remove();
+    $("append").hidden = false;
+  });
+  remove.setAttribute("aria-label", "Remove reply");
+  top.append(make("b", "@" + state.account), num, remove);
+  box.append(top, field);
+  parts.append(box);
+  $("append").hidden = parts.childElementCount >= 9;
+  if (!value) field.focus();
+}
+$("append").onclick = () => addReply();
+$("attach").onclick = () => {
+  setMedia({});
+  $("url").focus();
+};
+$("omit").onclick = () => setMedia(null);
+function selectAccount(data) {
+  if (
+    busy ||
+    (modified() && !confirm("Discard unsaved edits and switch accounts?"))
+  )
+    return;
+  sync(data, () => {
+    clear();
+    selected = null;
+    offset = 0;
+    tab = "compose";
+    $("profiles").close();
+  });
+}
+function showAccounts() {
+  $("info").textContent = "";
+  $("decision").hidden = true;
+  $("setup").hidden = false;
+  $("oauth").hidden = !state.oauth;
+  const list = $("choices");
+  list.replaceChildren();
+  for (const p of state.profiles) {
+    const row = make("div", "", "row"),
+      active = state.profile === p.key;
+    const change = button(p.live ? "@" + p.account : "Simulation", () =>
+      selectAccount({ action: "list", profile: p.key }),
+    );
+    change.disabled = active;
+    row.append(change);
+    if (p.live && active)
+      row.append(
+        button("Disconnect", () => {
+          if (
+            confirm(
+              "Pause this queue and disconnect @" +
+                p.account +
+                "? A post already sending may still finish.",
+            )
+          )
+            selectAccount({ action: "disconnect", confirm: p.account });
+        }),
+      );
+    list.append(row);
+  }
+  if (state.live)
+    list.append(
+      make(
+        "small",
+        state.expires
+          ? "Token renewal enabled · expires " +
+              timeText(new Date(state.expires * 1000))
+          : "Manual token · reconnect before expiry",
+      ),
+    );
+  $("profiles").showModal();
+}
+async function inspect(data) {
+  $("info").textContent = "Checking with Meta…";
+  $("verify").disabled = true;
+  try {
+    const verified = await request(data);
+    if (!$("profiles").open) return;
+    $("info").textContent = "";
+    $("setup").hidden = true;
+    $("decision").hidden = false;
+    $("verified").textContent = "Connect @" + verified.handle + "?";
+    $("resume").textContent =
+      "This enables real publishing. " +
+      verified.scheduled +
+      " scheduled posts in this account’s queue will resume. Due posts may publish immediately.";
+    $("activate").onclick = () =>
+      selectAccount({
+        action: "activate",
+        ticket: verified.ticket,
+        confirm: verified.handle,
+      });
+  } catch (e) {
+    $("info").textContent = e.message;
+  } finally {
+    $("verify").disabled = false;
+  }
+}
+$("accounts").onclick = showAccounts;
+$("profiles").onclose = () => {
+  $("userToken").value = "";
+};
+$("dismiss").onclick = () => $("profiles").close();
+$("verify").onclick = () => {
+  const token = $("userToken").value.trim();
+  $("userToken").value = "";
+  if (token) inspect({ action: "verify", token });
+};
+$("oauth").onclick = async () => {
+  if (modified() && !confirm("Leave the editor and discard unsaved changes?"))
+    return;
+  try {
+    const { url } = await request({ action: "authorize" });
+    if (new URL(url).origin === "https://www.threads.com") location.assign(url);
+  } catch (e) {
+    $("info").textContent = e.message;
+  }
+};
+async function start() {
+  await sync();
+  if (!state?.profiles) return;
+  if (callback === "cancelled")
+    message("Sign-in was cancelled or failed. Check your Meta app settings.");
+  if (callback.startsWith("pending=")) {
+    showAccounts();
+    await inspect({ action: "pending", ticket: callback.slice(8) });
+  }
+}

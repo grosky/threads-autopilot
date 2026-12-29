@@ -712,3 +712,187 @@ h3 {
     padding: 0 11px;
   }
 }
+#identity {
+  justify-self: end;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+#accounts {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 12px;
+  color: #90cbff;
+  background: #1879f214;
+  border-color: #339bff52;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  display: block;
+  text-overflow: ellipsis;
+}
+.extras {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 23px 56px;
+}
+.extras button {
+  font-size: 14px;
+  min-height: 34px;
+  background: transparent;
+  color: #c6c8d4;
+  border-color: #888ba33a;
+}
+.reply,
+.continuation {
+  margin: 0 0 18px 22px;
+  padding-left: 34px;
+  border-left: 2px solid #8389a43d;
+}
+.reply small {
+  margin-left: auto;
+}
+.reply textarea {
+  min-height: 68px;
+}
+.reply button,
+#omit,
+#dismiss {
+  min-height: 31px;
+  width: 31px;
+  padding: 0;
+  font-size: 20px;
+}
+#attachment {
+  margin: 0 0 22px 56px;
+  padding: 14px;
+  background: #ffffff06;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+#attachment input,
+#attachment select,
+dialog input {
+  background: #07070ea3;
+  color: white;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid #ffffff22;
+  border-radius: 12px;
+  padding: 10px;
+}
+#attachment input,
+dialog input {
+  flex: 1;
+}
+#alt {
+  width: 100%;
+  margin: 8px 0;
+}
+.linktext {
+  overflow-wrap: anywhere;
+  display: block;
+}
+dialog {
+  background:
+    radial-gradient(ellipse at 0% 0%, #201d46, transparent 65%), #0e0e19;
+  color: white;
+  border: 1px solid #8877de66;
+  box-shadow:
+    0 0 56px #4a2bdd38,
+    inset 0 0 14px #8877de20;
+  border-radius: 25px;
+  padding: 28px;
+  width: min(460px, 94vw);
+}
+dialog::backdrop {
+  background: #030309b8;
+  backdrop-filter: blur(8px);
+}
+dialog p,
+dialog small {
+  display: block;
+  color: #bfc1d6;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+dialog a {
+  color: var(--blue);
+}
+dialog label {
+  display: block;
+  margin: 14px 0 8px;
+  font-size: 14px;
+}
+#choices {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+#choices .row {
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+#choices button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#choices button:disabled {
+  color: #94ceff;
+  border-color: #5a9dff66;
+}
+#activate,
+#verify,
+#oauth {
+  background: linear-gradient(135deg, #114ee4, #0086dd);
+  font-weight: 650;
+}
+#activate,
+#oauth {
+  width: 100%;
+  height: 44px;
+}
+@media (max-width: 660px) {
+  .extras,
+  #attachment {
+    margin-left: 0;
+  }
+  .extras {
+    justify-content: center;
+  }
+  .reply {
+    padding-left: 17px;
+    margin-left: 12px;
+  }
+  #attachment {
+    padding: 9px;
+  }
+  #attachment .row {
+    gap: 4px;
+  }
+  #attachment select,
+  #attachment input {
+    font-size: 14px;
+    padding: 9px 5px;
+  }
+  #mode {
+    font-size: 11px;
+  }
+  #accounts {
+    font-size: 12px;
+  }
+  header {
+    grid-template-columns: 1fr minmax(0, 1.3fr);
+  }
+  .copy {
+    min-width: 0;
+  }
+  dialog {
+    padding: 20px;
+  }
+}

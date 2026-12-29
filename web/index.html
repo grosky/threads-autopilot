@@ -81,7 +81,10 @@
             >History
           </button>
         </nav>
-        <div id="mode">Connecting…</div>
+        <div id="identity">
+          <div id="mode">Connecting…</div>
+          <button hidden id="accounts">Accounts</button>
+        </div>
       </header>
       <p id="status" role="status"></p>
       <section class="composer">
@@ -98,6 +101,44 @@
               placeholder="Start a thread…"
               rows="4"
             ></textarea>
+          </div>
+          <div id="attachment" hidden>
+            <div class="row">
+              <select id="kind" aria-label="Media type">
+                <option value="IMAGE">Image</option>
+                <option value="VIDEO">Video</option>
+              </select>
+              <input
+                id="url"
+                type="url"
+                placeholder="Public HTTPS link"
+                aria-label="Public media link"
+                maxlength="2048"
+              />
+              <button id="omit" aria-label="Remove media">×</button>
+            </div>
+            <input
+              id="alt"
+              type="text"
+              placeholder="Describe this media for screen readers"
+              aria-label="Alt text"
+              maxlength="500"
+            />
+            <small
+              >Meta fetches this file at publish time. Use a public URL without
+              secrets.</small
+            >
+          </div>
+          <div id="parts"></div>
+          <div class="extras">
+            <button id="attach">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m3 17 4-4 3 3 5-6 6 6" /></svg
+              >Add media
+            </button>
+            <button id="append">＋ Add reply</button>
           </div>
           <div class="tools">
             <label class="date"
@@ -154,5 +195,45 @@
       </section>
       <footer><span id="storage"></span><span id="hint"></span></footer>
     </main>
+    <dialog id="profiles" aria-labelledby="accounts-title">
+      <div class="row">
+        <h2 id="accounts-title">Accounts</h2>
+        <button id="dismiss" aria-label="Close">×</button>
+      </div>
+      <p id="info" role="status"></p>
+      <div id="choices"></div>
+      <div id="setup">
+        <h3>Connect Threads</h3>
+        <p>
+          Use your own Meta developer app. Credentials stay in this process
+          until you disconnect or stop it.
+        </p>
+        <button id="oauth" hidden>Continue with Threads ↗</button>
+        <label for="userToken">Threads user access token</label>
+        <div class="row">
+          <input
+            id="userToken"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Paste your own token"
+            maxlength="4096"
+          /><button id="verify">Verify</button>
+        </div>
+        <p>
+          <a
+            href="https://github.com/grosky/threads-scheduler/blob/main/docs/connect.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Setup guide ↗</a
+          >
+        </p>
+      </div>
+      <div id="decision" hidden>
+        <h3 id="verified"></h3>
+        <p id="resume"></p>
+        <button id="activate">Connect &amp; resume</button>
+      </div>
+    </dialog>
   </body>
 </html>

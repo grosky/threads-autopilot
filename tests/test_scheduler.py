@@ -110,7 +110,7 @@ class Provider(unittest.TestCase):
             self.assertNotIn("fixture-only", str(call.args))
             self.assertNotIn("fixture-only", str(call.kwargs["body"]))
         for call in connection.call_args_list:
-            self.assertEqual(call.args[0], "graph.threads.net")
+            self.assertEqual(call.args[0], "graph.threads.com")
 
     @patch("scheduler.http.client.HTTPSConnection")
     def test_bad_reply(self, connection):
