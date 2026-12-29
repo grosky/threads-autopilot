@@ -2,6 +2,7 @@
 
 import base64
 import html
+import re
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ def build():
         + js[js.index("function message(") :]
     )
     js = (
-        js[: js.index("function selectAccount(")]
+        js[: js.index("function accessView(")]
         .replace("start();", "sync();")
         .replace('location.protocol === "file:"', "true")
     )
@@ -49,9 +50,12 @@ def build():
         + """footer a{color:var(--blue)}.demo-link{display:inline-flex;align-items:center;padding:9px 16px;border:1px solid #489aff88;background:#1367fa20;border-radius:22px;font-size:14px;text-decoration:none;font-weight:600}</style>""",
     )
     source = source.replace('<script defer src="ui.js"></script>', "")
+    source = (
+        source[: source.index("<!-- local-only -->")] + source[source.index("<!-- end-local -->") :]
+    )
     source = source.replace(
         '<span id="hint"></span>',
-        """<span id="hint" hidden></span><a target="_blank" rel="noopener noreferrer" href="https://github.com/grosky/threads-scheduler">Source &amp; local setup ↗</a><a class="demo-link" target="_blank" rel="noopener noreferrer" href="https://itreds.com/?utm_source=github&amp;utm_medium=demo&amp;utm_campaign=threads_scheduler_hosted">Try hosted itreds ↗</a>""",
+        '<span id="hint" hidden></span><a target="_blank" rel="noopener noreferrer" href="https://github.com/grosky/threads-scheduler">Get the MCP server ↗</a>',
     )
     source = source.replace(
         "Meta fetches this file at publish time. Use a public URL without\n              secrets.",
@@ -59,6 +63,12 @@ def build():
     )
     js = js.replace(
         "Preview only · Changes disappear on reload", "Demo only · Nothing is saved or published"
+    )
+    source = re.sub(
+        r"Meta fetches this file at publish time.*?secrets\.",
+        "Example link only. No file is fetched.",
+        source,
+        flags=re.S,
     )
     return source.replace(
         "</body>",

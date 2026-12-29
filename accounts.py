@@ -48,6 +48,7 @@ class Profile:
 class Connections:
     def __init__(self, base, default, start, oauth=None):
         self.keys = {}
+        self.agents = {}
         self.base, self.default, self.start, self.oauth = base, default, start, oauth
         self.lock = threading.Lock()
         self.profiles = {default.key: default}
@@ -153,6 +154,7 @@ class Connections:
                 if p is self.default or data.get("confirm") != p.handle:
                     raise Invalid("Confirm the connected account.")
                 self.keys.pop(p.key, None)
+                self.agents.pop(p.key, None)
                 p.stop.set()
                 del self.profiles[slot]
                 return self.default

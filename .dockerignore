@@ -18,3 +18,4 @@ web/fonts/**
 !examples/
 examples/**
 !examples/drafts.json
+!agents.py

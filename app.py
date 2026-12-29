@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import agents
 from accounts import Connections, Profile
 from scheduler import Invalid, ProviderError, Queue, Threads
 
@@ -97,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
         filename, mime = ASSETS[self.path]
         self.send(200, (WEB / filename).read_bytes(), mime)
 
-    def create_drafts(self):
+    def automation(self):
         if (
             self.headers.get("Host") != self.server.host
             or "Origin" in self.headers
@@ -109,10 +110,23 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "-1"))
             if not 1 <= size <= 131072:
                 return self.send(413, {})
+            if self.path == "/v1/agent":
+                result = agents.run(
+                    self.server.hub,
+                    self.headers.get("Authorization", ""),
+                    json.loads(self.rfile.read(size)),
+                )
+                return (
+                    self.send(200, result)
+                    if result is not None
+                    else self.send(403, {"error": "Reconnect your agent."})
+                )
             count = self.server.hub.import_only(
                 self.headers.get("Authorization", ""), json.loads(self.rfile.read(size))
             )
-        except (Invalid, ValueError, RecursionError):
+        except (Invalid, ProviderError) as exc:
+            return self.send(400, {"error": str(exc)})
+        except (ValueError, TypeError, RecursionError):
             return self.send(400, {})
         except sqlite3.Error:
             return self.send(503, {})
@@ -122,8 +136,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         server = self.server
-        if server.hub and self.path == "/v1/drafts":
-            return self.create_drafts()
+        if server.hub and self.path in ("/v1/drafts", "/v1/agent"):
+            return self.automation()
         if (
             self.path != "/queue"
             or self.headers.get("Host") != server.host
@@ -169,11 +183,14 @@ class Handler(BaseHTTPRequestHandler):
                     p = hub.activate(data.get("ticket"), data.get("confirm"))
                 else:
                     p = hub.choose(data)
+                if action in ("issue-agent", "revoke-agent"):
+                    return self.send(200, agents.issue(hub, p, data))
                 if action in ("issue-key", "revoke-key"):
                     return self.send(200, {"key": hub.draft_key(p, action == "issue-key")})
                 queue, account, live, healthy = p.queue, p.handle, p.client is not None, p.healthy
                 extra = dict(
                     profile=p.key,
+                    agent=agents.describe(hub, p),
                     profiles=hub.public(),
                     oauth=bool(hub.oauth),
                     expires=p.expires,
@@ -194,7 +211,13 @@ class Handler(BaseHTTPRequestHandler):
                     and data.get("confirm") != account
                 ):
                     raise Invalid("Confirm the live account first.")
-                queue.change(data, int(time.time()))
+                if action == "approve":
+                    if live and data.get("confirm") != account:
+                        raise Invalid("Confirm the live account first.")
+                    with queue.db() as db:
+                        agents.approve(db, data.get("refs"), int(time.time()))
+                else:
+                    queue.change(data, int(time.time()))
             self.send(
                 200, dict(items=queue.items(), live=live, account=account, healthy=healthy, **extra)
             )

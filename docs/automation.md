@@ -1,6 +1,6 @@
 # Send drafts from a local tool
 
-Open the Python dashboard with `python3 app.py --connect --port 8765` or use Docker Compose. Start in simulation. Click the account control at the top, then **Draft imports · MCP & CLI → Create key**. Copy the key once. Keep it private. The origin displayed here is the base URL without your private session fragment.
+Open the Python dashboard with `python3 app.py --connect --port 8765` or use Docker Compose. Start in simulation. Click the account control at the bottom of the sidebar, then **Draft imports · MCP & CLI → Create key**. Copy the key once. Keep it private. The origin displayed here is the base URL without your private session fragment.
 
 Each key is scoped to the current profile, can create up to 100 text drafts and expires in one hour. Replacing or revoking a key, disconnecting, or stopping the app invalidates it. Keys cannot read the queue, publish, schedule, edit or delete posts. A repeat import creates a second copy.
 

@@ -25,6 +25,7 @@ const timeText = (date) =>
   });
 const label = {
   draft: "Draft",
+  cancelled: "Cancelled",
   scheduled: "Scheduled",
   sending: "Sending",
   published: "Published",
@@ -42,54 +43,6 @@ let state,
 let previewId = 0;
 const scratch = [];
 if (preview) {
-  const ideas = [
-    "Before the renovation, the kitchen had one outlet.",
-    "Floor plan for a 32 m² apartment.",
-    "",
-    "A window seat with room for six blankets.",
-    "Warm white or cool white? Here’s the same wall in both.",
-    "",
-    "The budget for our first renovation.",
-    "Entryway storage in just 45 cm.",
-    "Two desks and one window.",
-    "",
-    "",
-    "The sofa doubles as a guest bed.",
-    "A tiny balcony in winter.",
-    "",
-    "Bedroom curtains made from tablecloths.",
-    "Our dining table folds away after dinner.",
-    "A shelf above the doorway.",
-    "",
-    "Kitchen lighting at three different heights.",
-    "Plants that survived a north-facing window.",
-    "",
-    "A bathroom with no cabinets.",
-    "",
-    "Before and after the wall came down.",
-    "The biggest mistake in our first apartment.",
-    "",
-    "A weekend of repainting.",
-    "One month in our new place.",
-  ];
-  const base = new Date();
-  for (const [i, text] of ideas.entries()) {
-    if (!text) continue;
-    const d = new Date(
-      base.getFullYear(),
-      base.getMonth(),
-      i + 1,
-      [12, 17, 9, 18, 12, 11, 10][i % 7],
-      i % 7 === 2 || i % 7 === 4 ? 30 : 0,
-    );
-    scratch.push({
-      id: ++previewId,
-      revision: 1,
-      text,
-      due: +d / 1000,
-      state: "scheduled",
-    });
-  }
   scratch.push({
     id: ++previewId,
     revision: 1,
@@ -193,10 +146,10 @@ function calendar() {
   );
   const byDay = new Map();
   for (const post of state.items) {
-    if (!post.due) continue;
-    const k = dayKey(new Date(post.due * 1000));
+    if (!post.due && !post.proposed) continue;
+    const k = dayKey(new Date((post.due || post.proposed) * 1000));
     if (!byDay.has(k)) byDay.set(k, []);
-    byDay.get(k).push(post);
+    byDay.get(k).push({ ...post, due: post.due || post.proposed });
   }
   for (let i = 1 - lead; i <= Math.ceil((lead + size) / 7) * 7 - lead; i++) {
     const d = new Date(first);
@@ -248,10 +201,16 @@ function post(row) {
   top.append(
     make(
       "span",
-      row.due ? timeText(new Date(row.due * 1000)) : "Unscheduled",
+      row.due || row.proposed
+        ? timeText(new Date((row.due || row.proposed) * 1000))
+        : "Unscheduled",
       "time",
     ),
-    make("span", label[row.state], "pill " + row.state),
+    make(
+      "span",
+      row.proposed ? "Proposed" : label[row.state],
+      "pill " + row.state,
+    ),
   );
   card.append(top, make("p", row.text));
   if (row.media)
@@ -277,7 +236,10 @@ function post(row) {
         $("body").value = row.text;
         count();
         highlightQuick(null);
-        $("due").value = row.due ? inputDate(new Date(row.due * 1000)) : "";
+        $("due").value =
+          row.due || row.proposed
+            ? inputDate(new Date((row.due || row.proposed) * 1000))
+            : "";
         tab = "compose";
         selected = null;
         render();
@@ -319,7 +281,8 @@ function render() {
   document.querySelector(".avatar").textContent =
     Array.from(state.account)[0]?.toUpperCase() || "@";
   $("by").textContent = "@" + state.account;
-  $("accounts").hidden = !state.profiles;
+  $("accounts").hidden = !state.profiles || state.live;
+  agentView();
   $("accounts").textContent = state.live
     ? "@" + state.account
     : "Connect Threads";
@@ -351,7 +314,9 @@ function render() {
   if (!state.healthy)
     message("Worker stopped processing. Check your local database.");
   document.querySelector(".composer").hidden = tab !== "compose";
-  document.querySelector(".library").hidden = tab === "compose";
+  document.querySelector(".library").hidden = ["compose", "agent"].includes(
+    tab,
+  );
   document.querySelector(".controls").hidden = $("days").hidden =
     tab !== "queue";
   $("import").hidden = tab !== "draft";
@@ -359,11 +324,13 @@ function render() {
   $("all").hidden = !selected;
   $("listing").textContent = selected || "Upcoming posts";
   if (tab === "queue") calendar();
-  else $("month").textContent = tab === "draft" ? "Drafts" : "History";
+  else
+    $("month").textContent =
+      tab === "plan" ? planName : tab === "draft" ? "Drafts" : "History";
   const group = (p) =>
     p.state === "draft"
       ? "draft"
-      : ["published", "simulated"].includes(p.state)
+      : ["published", "simulated", "cancelled"].includes(p.state)
         ? "history"
         : "queue";
   for (const b of document.querySelectorAll("[data-tab]")) {
@@ -371,10 +338,18 @@ function render() {
     b.setAttribute("aria-pressed", String(tab === b.dataset.tab));
   }
   const visible = state.items.filter((p) =>
-    selected
-      ? p.due && dayKey(new Date(p.due * 1000)) === selected
-      : group(p) === tab,
+    tab === "plan"
+      ? p.plan === planName
+      : selected
+        ? (p.due || p.proposed) &&
+          dayKey(new Date((p.due || p.proposed) * 1000)) === selected
+        : group(p) === tab,
   );
+  if (tab === "plan")
+    visible.sort(
+      (a, b) =>
+        (a.due || a.proposed || Infinity) - (b.due || b.proposed || Infinity),
+    );
   if (tab === "queue")
     visible.sort(
       (a, b) =>
@@ -413,15 +388,21 @@ function clear() {
   edit = null;
   $("body").value = "";
   $("due").value = "";
-  $("editor").textContent = "What are we writing today?";
+  $("picker").hidden = true;
+  $("editor").textContent = preview
+    ? "What should your agent post?"
+    : "What are we writing today?";
   count();
 }
 function save(schedule) {
-  if (!state || busy) return;
+  if (!state || busy || playing) return;
   const text = $("body").value.trim(),
-    due = schedule
-      ? Math.floor(new Date($("due").value).getTime() / 1000)
-      : null;
+    due =
+      schedule === "now"
+        ? now() + 15
+        : schedule
+          ? Math.floor(new Date($("due").value).getTime() / 1000)
+          : null;
   if (!text || Array.from(text).length > 500)
     return message("Enter 1–500 characters.");
   const replies = Array.from($("parts").querySelectorAll("textarea"), (el) =>
@@ -542,9 +523,7 @@ for (const b of document.querySelectorAll("[data-hour]"))
   };
 for (const b of document.querySelectorAll("[data-tab]"))
   b.onclick = () => {
-    tab = b.dataset.tab;
-    selected = null;
-    render();
+    openTab(b.dataset.tab);
   };
 for (const [id, delta] of [
   ["prev", -1],
@@ -556,6 +535,249 @@ for (const [id, delta] of [
     selected = null;
     render();
   };
+let planName = null,
+  client = preview ? "gpt" : "local",
+  playing = false;
+function openTab(next, plan = null) {
+  if (playing) return;
+  tab = next;
+  selected = null;
+  planName = plan;
+  $("picker").hidden = true;
+  document.body.classList.remove("opened");
+  render();
+  window.scrollTo(0, 0);
+}
+function connect(which) {
+  client = which;
+  openTab("agent");
+}
+for (const id of ["gpt", "claude", "local"]) $(id).onclick = () => connect(id);
+for (const el of document.querySelectorAll("[data-client]"))
+  el.onclick = () => connect(el.dataset.client);
+async function copyText(id, text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    message("Copied.");
+    setTimeout(() => {
+      if ($("status").textContent === "Copied.") message("");
+    }, 1800);
+  } catch {
+    message("Allow clipboard access to copy this " + id + ".");
+  }
+}
+$("copy-url").onclick = () => copyText("URL", $("endpoint").textContent);
+$("copy-example").onclick = () => copyText("prompt", $("example").textContent);
+$("copy").onclick = () =>
+  copyText(
+    "post",
+    [
+      $("body").value,
+      ...Array.from($("parts").querySelectorAll("textarea"), (e) => e.value),
+    ].join("\n\n"),
+  );
+$("choose").onclick = () => ($("picker").hidden = !$("picker").hidden);
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".picker")) $("picker").hidden = true;
+});
+$("publish").onclick = () => save("now");
+$("menu").onclick = () => {
+  document.body.classList.remove("compact");
+  document.body.classList.add("opened");
+};
+$("collapse").onclick = () => {
+  document.body.classList.remove("opened");
+  document.body.classList.add("compact");
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    document.body.classList.remove("opened");
+    $("picker").hidden = true;
+  }
+});
+$("identity").onclick = () =>
+  state?.profiles ? $("accounts").click() : connect("gpt");
+function agentView() {
+  if (preview && !edit)
+    $("editor").textContent = "What should your agent post?";
+
+  $("agent").hidden = tab !== "agent";
+  $("top").hidden = tab !== "compose";
+  $("handle").textContent = "@" + state.account;
+  $("face").textContent = document.querySelector(".avatar").textContent;
+  $("light").classList.toggle("ready", !!state.agent);
+  for (const el of document.querySelectorAll("[data-client]"))
+    el.classList.toggle("chosen", el.dataset.client === client);
+  $("self").hidden = client !== "local";
+  $("host").hidden = client === "local";
+  const gpt = client === "gpt";
+  $("client-title").textContent = gpt
+    ? "ChatGPT via itreds"
+    : "Claude via itreds";
+  $("steps").textContent =
+    (gpt
+      ? "Add a custom MCP server in ChatGPT."
+      : "In Claude, choose Add custom connector.") +
+    " Paste the URL, sign in with OAuth and grant only the access you need. Enable scheduling for autoposting.";
+  $("open-client").href = gpt
+    ? "https://chatgpt.com/#apps"
+    : "https://claude.ai/settings/connectors";
+  $("open-client").textContent = gpt ? "Open ChatGPT ↗" : "Open Claude ↗";
+  $("install").hidden = !!state.profiles;
+  if (!preview && state.profiles) accessView();
+  const plans = [...new Set(state.items.map((p) => p.plan).filter(Boolean))];
+  const buttons = plans.map((name) =>
+    button(
+      name,
+      () => openTab("plan", name),
+      name === planName && tab === "plan" ? "active" : "",
+    ),
+  );
+  $("recent").replaceChildren(
+    ...(plans.length
+      ? buttons
+      : [
+          button(preview ? "▷  Run agent demo" : "＋  Connect an agent", () =>
+            preview ? demo() : connect("local"),
+          ),
+        ]),
+  );
+  if (!preview) {
+    $("go").textContent = state.agent ? "Manage" : "Connect";
+    $("brief").textContent = state.agent
+      ? "Manage agent access"
+      : "Schedule with ChatGPT, Claude or MCP";
+  }
+  const panel = $("review");
+  panel.replaceChildren();
+  const pending = state.items.filter(
+    (r) => r.plan === planName && r.proposed && r.state === "draft",
+  );
+  panel.hidden = true;
+  if (tab === "plan" && pending.length) {
+    panel.hidden = false;
+    const refs = pending.map(({ id, revision }) => ({ id, revision }));
+    const handle = state.account;
+    panel.append(
+      make("span", "Proposed times · " + $("zone").textContent),
+      button(
+        "Approve & schedule " + pending.length,
+        () => {
+          const summary = pending
+            .map(
+              (p) =>
+                timeText(new Date(p.proposed * 1000)) +
+                " · " +
+                [p.text, ...p.replies, p.media?.url, p.media?.alt]
+                  .filter(Boolean)
+                  .join("\n"),
+            )
+            .join("\n\n");
+          if (
+            confirm("Schedule these posts for @" + handle + "?\n\n" + summary)
+          )
+            sync({ action: "approve", confirm: handle, refs });
+        },
+        "blue",
+      ),
+    );
+  }
+  if (
+    preview &&
+    tab === "queue" &&
+    state.items.some((p) => p.plan === "small-spaces")
+  ) {
+    panel.hidden = false;
+    panel.append(
+      make("span", "Agent demo · Autopilot queue for next week"),
+      button(
+        "Simulate delivery",
+        () => {
+          for (const r of scratch)
+            if (r.plan === "small-spaces" && r.state === "scheduled")
+              r.state = "simulated";
+          openTab("history");
+        },
+        "blue",
+      ),
+    );
+    if (
+      !state.items.some(
+        (p) => p.plan === "small-spaces" && p.state === "scheduled",
+      )
+    )
+      panel.hidden = true;
+  }
+}
+async function demo() {
+  if (playing || !state) return;
+  if (scratch.some((p) => p.plan === "small-spaces"))
+    return openTab("plan", "small-spaces");
+  if (modified() && !confirm("Clear the editor to run the example?")) return;
+  clear();
+  openTab("compose");
+  playing = true;
+  document.querySelector("main").inert = true;
+  const texts = [
+    "My home office takes up two square metres. At six, it folds back into the wall.",
+    "Before you buy a desk, tape its outline to the floor. Can you open the door with someone sitting there?",
+    "A shelf above the doorway holds every suitcase we own.",
+    "Our dining table folds away after dinner. The chairs took longer to figure out.",
+    "What’s the smallest change that made your home feel bigger?",
+  ];
+  const delay = (ms) =>
+    new Promise((r) =>
+      setTimeout(
+        r,
+        matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms,
+      ),
+    );
+  const field = $("body");
+  field.readOnly = true;
+  $("go").textContent = "Planning…";
+  $("brief").textContent = "Agent demo · Preparing five posts";
+  for (let i = 0; i < texts[0].length; i += 3) {
+    field.value = texts[0].slice(0, i + 3);
+    count();
+    await delay(31);
+  }
+  $("go").textContent = "Scheduling…";
+  $("brief").textContent = "Mon – Fri  ·  9:00 AM  ·  @anya.space";
+  await delay(800);
+  const base = new Date(),
+    date = new Date();
+  date.setDate(base.getDate() + 7 - ((base.getDay() + 6) % 7));
+  date.setHours(9, 0, 0, 0);
+  offset =
+    12 * (date.getFullYear() - base.getFullYear()) +
+    date.getMonth() -
+    base.getMonth();
+  for (const [i, text] of texts.entries()) {
+    scratch.unshift({
+      id: ++previewId,
+      text,
+      revision: 1,
+      plan: "small-spaces",
+      due: Math.floor(+date / 1000),
+      state: "scheduled",
+      replies: i
+        ? []
+        : [
+            "The hard part was leaving enough space for the charger when the desk closes.",
+          ],
+    });
+    date.setDate(date.getDate() + 1);
+  }
+  field.readOnly = false;
+  clear();
+  playing = false;
+  document.querySelector("main").inert = false;
+  $("brief").textContent = "Five posts planned by the demo agent";
+  $("go").textContent = "View plan";
+  openTab("queue");
+}
+$("run").onclick = () => (preview ? demo() : connect("local"));
+
 start();
 setInterval(() => sync(), 4000);
 function highlightQuick(value) {
@@ -610,6 +832,66 @@ $("attach").onclick = () => {
   $("url").focus();
 };
 $("omit").onclick = () => setMedia(null);
+function accessView() {
+  $("access").hidden = false;
+  $("target").textContent =
+    (state.live ? "Live · @" : "Simulation · @") +
+    state.account +
+    " · " +
+    location.origin;
+  $("permission").textContent = state.agent
+    ? (state.agent.mode === "auto" ? "Autopilot" : "Review first") +
+      (state.agent.insights ? " + insights" : "") +
+      " · expires " +
+      timeText(new Date(1000 * state.agent.expires))
+    : "Review first keeps submissions as drafts until you approve their times.";
+  $("generate").textContent = state.agent ? "Replace key" : "Create agent key";
+  $("remove-key").hidden = !state.agent;
+  if (
+    $("issued").dataset.profile !== state.profile ||
+    tab !== "agent" ||
+    !state.agent ||
+    client !== "local"
+  ) {
+    $("private").value = "";
+    $("issued").hidden = true;
+  }
+}
+async function accessChange(revoke) {
+  const profile = state.profile,
+    auto = $("auto").checked,
+    live = state.live;
+  let note = revoke
+    ? "Revoke this key? Queued posts stay scheduled."
+    : (state.agent ? "Replace the existing key? " : "") +
+      (auto
+        ? live
+          ? "Allow this agent to publish PUBLIC posts without review?"
+          : "Allow automatic scheduling in simulation?"
+        : "Create review-only access?");
+  if (!confirm("@" + state.account + " · " + note)) return;
+  try {
+    const result = await request({
+      action: revoke ? "revoke-agent" : "issue-agent",
+      confirm: state.account,
+      allow_publish: auto && live,
+      mode: auto ? "auto" : "review",
+      insights: $("metrics").checked,
+    });
+    if (state.profile !== profile) return;
+    $("private").value = result.key || "";
+    $("issued").dataset.profile = profile;
+    $("issued").hidden = !result.key;
+    $("auto").checked = $("metrics").checked = false;
+    await sync();
+  } catch (e) {
+    message(e.message);
+  }
+}
+$("generate").onclick = () => accessChange(false);
+$("remove-key").onclick = () => accessChange(true);
+$("copy-agent").onclick = () => copyText("key", $("private").value);
+
 function selectAccount(data) {
   if (
     busy ||
@@ -621,6 +903,8 @@ function selectAccount(data) {
     selected = null;
     offset = 0;
     tab = "compose";
+    $("auto").checked = $("metrics").checked = false;
+    document.body.classList.remove("opened");
     $("profiles").close();
   });
 }

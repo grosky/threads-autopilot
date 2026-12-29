@@ -171,7 +171,17 @@ class Queue:
             for name in ("media", "replies", "delivered"):
                 if name not in cols:
                     db.execute(f"ALTER TABLE posts ADD COLUMN {name} TEXT")
-            db.execute("PRAGMA user_version=2")
+            for name, kind in [
+                ("plan", "TEXT"),
+                ("proposed", "INTEGER"),
+                ("locked", "INTEGER DEFAULT 0"),
+            ]:
+                if name not in cols:
+                    db.execute(f"ALTER TABLE posts ADD COLUMN {name} {kind}")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS agent_plans(name TEXT PRIMARY KEY,digest TEXT NOT NULL)"
+            )
+            db.execute("PRAGMA user_version=3")
 
     @contextmanager
     def db(self):
@@ -217,7 +227,7 @@ class Queue:
                     )
                     return
                 result = db.execute(
-                    """UPDATE posts SET text=?, due=?, state=?, media=?, replies=?, revision=revision+1
+                    """UPDATE posts SET text=?, due=?, state=?, media=?, replies=?, proposed=NULL, locked=2, revision=revision+1
                     WHERE id=? AND revision=? AND state IN ('draft','scheduled')""",
                     (text, due, state, *details, key, rev),
                 )
@@ -228,7 +238,7 @@ class Queue:
             elif action == "recover":
                 result = db.execute(
                     """UPDATE posts SET state='draft', due=NULL, started=NULL,
-                    note=NULL, revision=revision+1 WHERE id=? AND revision=? AND state='review' AND remote IS NULL""",
+                    note=NULL, locked=2, revision=revision+1 WHERE id=? AND revision=? AND state='review' AND remote IS NULL""",
                     (key, rev),
                 )
             else:

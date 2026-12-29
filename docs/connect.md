@@ -16,9 +16,9 @@ Get a Threads **user** token for your profile from your Meta developer dashboard
 
 Select **Connect Threads**, paste your token into the password field and select **Verify**. The local server asks Meta for the account identity. Check the returned username and queue count. **Connect & resume** activates real publishing and outstanding due posts may go out immediately. You can close the dialog before activating. Token expiry is managed manually for this method.
 
-Use the account button at the top to add another profile, switch views, or disconnect. Switching views does not pause other accounts. Each profile has its own queue. Simulation data does not move to a live profile.
+Use the account button at the bottom of the sidebar to add another profile, switch views, or disconnect. Switching views does not pause other accounts. Each profile has its own queue. Simulation data does not move to a live profile.
 
-Prefer a terminal prompt for a single account? Run `python3 app.py --live your_handle`. Paste the user token at the hidden prompt and confirm your handle. This mode also accepts `THREADS_ACCESS_TOKEN` from your process environment. Never pass the token as a command argument. The account manager and draft API require the separate `--connect` mode.
+Prefer a terminal prompt for a single account? Run `python3 app.py --live your_handle`. Paste the user token at the hidden prompt and confirm your handle. This mode also accepts `THREADS_ACCESS_TOKEN` from your process environment. Never pass the token as a command argument. The account manager, agent API and draft API require the separate `--connect` mode.
 
 ## Option B · Sign in through Threads with OAuth
 

@@ -9,6 +9,9 @@ class Offline(unittest.TestCase):
         for forbidden in (
             "fetch(",
             "userToken",
+            "copy-agent",
+            "issue-agent",
+            "accessChange(",
             "sessionStorage",
             "/queue",
             "location.assign",
